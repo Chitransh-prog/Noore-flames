@@ -34,3 +34,9 @@ export const COLLECTION_BY_SLUG_QUERY = groq`
 export const COLLECTION_SLUGS_QUERY = groq`*[_type == "collection" && defined(slug.current)].slug.current`
 
 export const SITE_SETTINGS_QUERY = groq`*[_type == "siteSettings"][0]`
+
+export const HERO_SLIDES_QUERY = groq`
+  *[_type == "heroSlide"] | order(order asc) {
+    _id, image, focal, "videoUrl": video.asset->url
+  }
+`

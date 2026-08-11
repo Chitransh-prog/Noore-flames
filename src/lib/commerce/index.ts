@@ -37,3 +37,15 @@ export async function getCollection(slug: string) {
 export async function getSiteSettings() {
   return sanityClient.fetch(SITE_SETTINGS_QUERY, {}, { next: { revalidate: 300, tags: ['siteSettings'] } })
 }
+
+export interface HeroSlide {
+  _id: string
+  image: any
+  focal?: 'in' | 'out' | 'left' | 'right'
+  videoUrl?: string
+}
+
+export async function getHeroSlides(): Promise<HeroSlide[]> {
+  const { HERO_SLIDES_QUERY } = await import('@/lib/sanity/queries')
+  return sanityClient.fetch(HERO_SLIDES_QUERY, {}, { next: { revalidate: 300, tags: ['heroSlide'] } })
+}

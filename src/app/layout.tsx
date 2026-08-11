@@ -4,13 +4,21 @@ import './globals.css'
 import SiteHeader from '@/components/site-header'
 import SiteFooter from '@/components/site-footer'
 import CartDrawer from '@/components/cart-drawer'
+import ScrollProvider from '@/components/scroll-provider'
 
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
   weight: ['300', '400', '500'],
   variable: '--font-cormorant',
+  display: 'swap',
 })
-const jost = Jost({ subsets: ['latin'], weight: ['300', '400', '500'], variable: '--font-jost' })
+
+const jost = Jost({
+  subsets: ['latin'],
+  weight: ['300', '400', '500'],
+  variable: '--font-jost',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://nooreflames.com'),
@@ -20,17 +28,28 @@ export const metadata: Metadata = {
   },
   description:
     'Luxury perfumes, traditional attars and handcrafted scented candles, made with natural ingredients and premium essential oils.',
-  openGraph: { type: 'website', siteName: 'NOOR-E-FLAMES' },
+  openGraph: {
+    type: 'website',
+    siteName: 'NOOR-E-FLAMES',
+    title: 'NOOR-E-FLAMES — Where Fragrance Meets Flames',
+    description:
+      'Luxury perfumes, traditional attars and handcrafted scented candles from New Delhi.',
+  },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${cormorant.variable} ${jost.variable}`}>
       <body>
-        <SiteHeader />
-        <main>{children}</main>
-        <CartDrawer />
-        <SiteFooter />
+        {/* ScrollProvider mounts Lenis and the shared WebGL canvas.
+            It is a Client Component, which is what makes the ssr:false
+            dynamic import of CanvasRoot legal. */}
+        <ScrollProvider>
+          <SiteHeader />
+          <main>{children}</main>
+          <CartDrawer />
+          <SiteFooter />
+        </ScrollProvider>
       </body>
     </html>
   )

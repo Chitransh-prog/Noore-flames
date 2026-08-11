@@ -33,9 +33,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <div className="lg:sticky lg:top-32 lg:h-fit">
           <div className="bg-parchment">
             <ProductViewer
-              modelUrl={product.model3dUrl}
+              kind={product.kind}
               accent={product.accentColor}
-              isCandle={product.kind === 'candle'}
+              quote={product.candleQuote}
+              modelUrl={product.model3dUrl}
             />
           </div>
           <div className="mt-4 grid grid-cols-4 gap-3">

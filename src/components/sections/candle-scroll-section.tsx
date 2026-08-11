@@ -2,21 +2,19 @@
 
 import { useRef } from 'react'
 import { useScroll, useTransform, motion } from 'framer-motion'
-import ViewSlot from '@/components/three/view-slot'
+import LocalCanvas from '@/components/three/local-canvas'
 import CandleScrollScene from '@/components/three/candle-scroll-scene'
 import { useDeviceTier } from '@/lib/hooks/use-device-tier'
 
 export default function CandleScrollSection() {
   const section = useRef<HTMLElement>(null)
-  const slot = useRef<HTMLDivElement>(null)
-  const { tier, reduced, ready } = useDeviceTier()
+  const { tier, reduced } = useDeviceTier()
 
   const { scrollYProgress } = useScroll({
     target: section,
     offset: ['start end', 'end start'],
   })
 
-  // page warms as the wick catches
   const bg = useTransform(
     scrollYProgress,
     [0, 0.35, 0.85, 1],
@@ -32,18 +30,22 @@ export default function CandleScrollSection() {
       className="relative min-h-[220vh] text-ivory md:min-h-[260vh]"
     >
       <div className="sticky top-0 flex h-[100dvh] flex-col items-center justify-center overflow-hidden">
-        <div className="mx-auto w-full max-w-7xl px-6 text-center">
+        <div className="w-full max-w-7xl px-6 text-center">
           <p className="eyebrow text-gold">Handpoured Candles</p>
           <h2 className="mt-3 text-fluid-3xl">More than a candle</h2>
         </div>
 
-        <ViewSlot ref={slot} className="mt-6 h-[46vh] w-full max-w-2xl md:h-[52vh]">
-          {ready && <CandleScrollScene progress={scrollYProgress} tier={tier} reduced={reduced} />}
-        </ViewSlot>
+        <LocalCanvas
+          className="mt-4 h-[42vh] w-full max-w-2xl md:h-[48vh]"
+          cameraZ={4.6}
+          preset="apartment"
+        >
+          <CandleScrollScene progress={scrollYProgress} tier={tier} reduced={reduced} />
+        </LocalCanvas>
 
         <motion.blockquote
           style={{ opacity: quoteOpacity, y: quoteY }}
-          className="display mx-auto mt-6 max-w-lg px-6 text-fluid-xl leading-snug text-ivory/85"
+          className="display mx-auto mt-4 max-w-lg px-6 text-fluid-xl leading-snug text-ivory/85"
         >
           &ldquo;Some memories don&rsquo;t fade. They just wait to be lit again.&rdquo;
         </motion.blockquote>

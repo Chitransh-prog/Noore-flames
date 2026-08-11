@@ -2,7 +2,7 @@
 
 import { useRef, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { MeshTransmissionMaterial, Environment, ContactShadows } from '@react-three/drei'
+import { MeshTransmissionMaterial} from '@react-three/drei'
 import type { MotionValue } from 'framer-motion'
 import * as THREE from 'three'
 import type { Tier } from '@/lib/hooks/use-device-tier'
@@ -65,9 +65,6 @@ export default function PerfumeScrollScene({ progress, accent = '#C9A227', tier,
 
   return (
     <>
-      <ambientLight intensity={0.6} />
-      <spotLight position={[4, 6, 4]} angle={0.32} penumbra={1} intensity={2.4} />
-      <directionalLight position={[-4, 2, -3]} intensity={0.8} color="#E3C767" />
 
       <group ref={group} position={[0, -0.1, 0]}>
         <mesh>
@@ -128,9 +125,6 @@ export default function PerfumeScrollScene({ progress, accent = '#C9A227', tier,
           <meshStandardMaterial color="#C9A227" metalness={1} roughness={0.3} />
         </mesh>
       </group>
-
-      <ContactShadows position={[0, -1.4, 0]} opacity={0.32} scale={9} blur={2.6} far={3} frames={tier === 'high' ? Infinity : 1} />
-      <Environment preset="studio" resolution={tier === 'high' ? 256 : 128} />
     </>
   )
 }

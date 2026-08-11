@@ -5,9 +5,9 @@ import { useEffect, useState } from 'react'
 export type Tier = 'high' | 'low'
 
 /**
- * Decides once, on mount, how expensive the 3D may be.
- * Transmission shaders cost a full extra render pass per frame — on a mid
- * Android that is the difference between 60fps and 18fps.
+ * Starts at 'low' so the first paint is always safe, then upgrades.
+ * `ready` reports that detection finished — it must NEVER gate whether
+ * the canvas mounts, only which materials it uses.
  */
 export function useDeviceTier(): { tier: Tier; reduced: boolean; ready: boolean } {
   const [tier, setTier] = useState<Tier>('low')
@@ -22,9 +22,11 @@ export function useDeviceTier(): { tier: Tier; reduced: boolean; ready: boolean 
     const mem = (navigator as any).deviceMemory ?? 4
     const coarse = window.matchMedia('(pointer: coarse)').matches
     const narrow = window.innerWidth < 768
+    const isPhone = coarse && narrow
 
-    const capable = cores >= 6 && mem >= 4 && !(coarse && narrow)
-    setTier(capable ? 'high' : 'low')
+    // Desktops with 4 threads still handle transmission fine.
+    // Only phones and genuinely weak machines drop to 'low'.
+    setTier(!isPhone && cores >= 4 && mem >= 4 ? 'high' : 'low')
     setReady(true)
 
     const onChange = (e: MediaQueryListEvent) => setReduced(e.matches)

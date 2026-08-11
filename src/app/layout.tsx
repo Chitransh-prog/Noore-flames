@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${cormorant.variable} ${jost.variable}`}>
-      <body>
+      <body suppressHydrationWarning>
         {/* ScrollProvider mounts Lenis and the shared WebGL canvas.
             It is a Client Component, which is what makes the ssr:false
             dynamic import of CanvasRoot legal. */}

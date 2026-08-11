@@ -47,8 +47,6 @@ body {
 
 h1, h2, h3, .display { font-family: var(--font-display); font-weight: 300; }
 
-/* content must sit above the fixed canvas (z-index 1) */
-main, header, footer { position: relative; z-index: 2; }
 
 .eyebrow {
   font-size: clamp(0.625rem, 0.6rem + 0.12vw, 0.6875rem);

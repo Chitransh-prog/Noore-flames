@@ -5,8 +5,8 @@ import Link from 'next/link'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import HeroMedia from './hero-media'
 import Crest from './crest'
-import ViewSlot from '@/components/three/view-slot'
-import EmberField from '@/components/three/ember-field'
+import LocalCanvas from '@/components/three/local-canvas'
+import HeroFloatScene from '@/components/three/hero-float-scene'
 import { useDeviceTier } from '@/lib/hooks/use-device-tier'
 import type { HeroSlide } from '@/lib/commerce'
 
@@ -22,56 +22,59 @@ export default function CinematicHero({
   accent?: string
 }) {
   const section = useRef<HTMLElement>(null)
-  const emberSlot = useRef<HTMLDivElement>(null)
-  const { tier, reduced, ready } = useDeviceTier()
+  const { tier, reduced } = useDeviceTier()
 
   const { scrollYProgress } = useScroll({
     target: section,
     offset: ['start start', 'end start'],
   })
 
-  // content lifts and dissolves as the page moves past
-  const contentY = useTransform(scrollYProgress, [0, 1], ['0%', '-28%'])
+  const contentY = useTransform(scrollYProgress, [0, 1], ['0%', '-30%'])
   const contentOpacity = useTransform(scrollYProgress, [0, 0.55], [1, 0])
   const cueOpacity = useTransform(scrollYProgress, [0, 0.15], [1, 0])
 
   return (
     <section
       ref={section}
-      className="relative flex h-[100dvh] min-h-[560px] items-center justify-center overflow-hidden text-ivory"
+      className="relative flex h-[100dvh] min-h-[600px] items-center justify-center overflow-hidden bg-charcoal text-ivory"
     >
+      {/* layer 0 — cinematic plate */}
       <HeroMedia slides={slides} />
 
-      {/* embers ride the shared canvas — zero extra WebGL contexts */}
-      <ViewSlot ref={emberSlot} className="pointer-events-none absolute inset-0">
-        {ready && <EmberField tier={tier} reduced={reduced} scroll={scrollYProgress} />}
-      </ViewSlot>
+      {/* layer 1 — floating objects */}
+      <LocalCanvas
+        className="pointer-events-none absolute inset-0 z-[5]"
+        cameraZ={6.2}
+        preset="night"
+        shadows={false}
+      >
+        <HeroFloatScene tier={tier} reduced={reduced} scroll={scrollYProgress} />
+      </LocalCanvas>
 
+      {/* layer 2 — scrim so the type stays legible over the glass */}
+      <div className="pointer-events-none absolute inset-0 z-[8] bg-[radial-gradient(ellipse_60%_50%_at_center,rgba(10,8,6,0.62)_0%,transparent_75%)]" />
+
+      {/* layer 3 — type */}
       <motion.div
         style={{ y: contentY, opacity: contentOpacity }}
-        className="relative z-10 flex flex-col items-center px-6 text-center"
+        className="relative z-20 flex flex-col items-center px-6 text-center"
       >
         <Crest className="w-[clamp(58px,9vw,104px)] text-gold-light/85" />
 
         <h1 className="sr-only">Noor-e-Flames — Where Fragrance Meets Flames</h1>
 
-        {/* wordmark: per-letter rise, wide tracking like the reference */}
         <p
           aria-hidden="true"
           className="display mt-[clamp(1rem,2.4vw,2rem)] flex flex-wrap justify-center
                      text-[clamp(1.55rem,6.2vw,4.4rem)] font-light leading-none
-                     tracking-[0.24em] sm:tracking-[0.32em]"
+                     tracking-[0.24em] drop-shadow-[0_2px_24px_rgba(0,0,0,0.55)] sm:tracking-[0.32em]"
         >
           {WORDMARK.split('').map((char, i) => (
             <motion.span
               key={i}
               initial={{ opacity: 0, y: '55%' }}
               animate={{ opacity: char === '-' ? 0.45 : 1, y: '0%' }}
-              transition={{
-                delay: 0.75 + i * 0.045,
-                duration: 1,
-                ease: [0.22, 1, 0.36, 1],
-              }}
+              transition={{ delay: 0.75 + i * 0.045, duration: 1, ease: [0.22, 1, 0.36, 1] }}
               className={char === '-' ? 'text-gold' : undefined}
             >
               {char}
@@ -86,15 +89,14 @@ export default function CinematicHero({
           transition={{ delay: 1.5, duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
         />
 
-        {/* roman serif + italic accent — straight from the reference */}
         <motion.p
           className="display mt-[clamp(0.9rem,2vw,1.6rem)] text-[clamp(1.05rem,2.6vw,1.9rem)]
-                     font-light text-ivory/85"
+                     font-light text-ivory/90 drop-shadow-[0_2px_16px_rgba(0,0,0,0.6)]"
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.7, duration: 1 }}
         >
-          {tagline} <em className="not-italic font-normal italic text-gold-light">{accent}</em>
+          {tagline} <em className="italic font-normal text-gold-light">{accent}</em>
         </motion.p>
 
         <motion.div
@@ -106,23 +108,25 @@ export default function CinematicHero({
           <Link
             href="/collections/perfumes"
             className="group relative overflow-hidden border border-gold/45 px-9 py-4
-                       transition-colors duration-500 hover:border-gold"
+                       backdrop-blur-[2px] transition-colors duration-500 hover:border-gold"
           >
             <span className="eyebrow relative z-10 !text-ivory transition-colors duration-500 group-hover:!text-charcoal">
               Explore the Collection
             </span>
             <span className="absolute inset-0 origin-bottom scale-y-0 bg-gold transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100" />
           </Link>
-          <Link href="/collections/candles" className="eyebrow border-b border-gold/40 pb-1 !text-ivory/75 hover:!text-gold">
+          <Link
+            href="/collections/candles"
+            className="eyebrow border-b border-gold/40 pb-1 !text-ivory/75 hover:!text-gold"
+          >
             The Candles
           </Link>
         </motion.div>
       </motion.div>
 
-      {/* scroll cue */}
       <motion.div
         style={{ opacity: cueOpacity }}
-        className="absolute bottom-7 left-1/2 z-10 -translate-x-1/2"
+        className="absolute bottom-7 left-1/2 z-20 -translate-x-1/2"
       >
         <motion.div
           animate={{ y: [0, 9, 0], opacity: [0.35, 0.9, 0.35] }}

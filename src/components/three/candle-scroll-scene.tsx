@@ -2,7 +2,7 @@
 
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Environment, ContactShadows } from '@react-three/drei'
+import {} from '@react-three/drei'
 import type { MotionValue } from 'framer-motion'
 import * as THREE from 'three'
 import type { Tier } from '@/lib/hooks/use-device-tier'
@@ -78,8 +78,6 @@ export default function CandleScrollScene({
 
   return (
     <>
-      <ambientLight intensity={0.35} />
-      <spotLight position={[3, 5, 3]} angle={0.35} penumbra={1} intensity={1.4} />
 
       <group ref={group} position={[0, -0.4, 0]}>
         {/* amber glass vessel */}
@@ -142,9 +140,6 @@ export default function CandleScrollScene({
           <meshBasicMaterial color="#9a927f" transparent opacity={0} depthWrite={false} side={THREE.DoubleSide} />
         </mesh>
       </group>
-
-      <ContactShadows position={[0, -1.2, 0]} opacity={0.4} scale={8} blur={2.4} far={3} frames={tier === 'high' ? Infinity : 1} />
-      <Environment preset="apartment" resolution={tier === 'high' ? 256 : 128} />
     </>
   )
 }

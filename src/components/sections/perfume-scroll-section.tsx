@@ -1,8 +1,8 @@
 'use client'
 
 import { useRef } from 'react'
-import { useScroll, useTransform, motion } from 'framer-motion'
-import ViewSlot from '@/components/three/view-slot'
+import { useScroll, useTransform, motion, type MotionValue } from 'framer-motion'
+import LocalCanvas from '@/components/three/local-canvas'
 import PerfumeScrollScene from '@/components/three/perfume-scroll-scene'
 import { useDeviceTier } from '@/lib/hooks/use-device-tier'
 
@@ -14,8 +14,7 @@ const BEATS = [
 
 export default function PerfumeScrollSection({ accent = '#C9A227' }: { accent?: string }) {
   const section = useRef<HTMLElement>(null)
-  const slot = useRef<HTMLDivElement>(null)
-  const { tier, reduced, ready } = useDeviceTier()
+  const { tier, reduced } = useDeviceTier()
 
   const { scrollYProgress } = useScroll({
     target: section,
@@ -28,7 +27,7 @@ export default function PerfumeScrollSection({ accent = '#C9A227' }: { accent?: 
     <section ref={section} className="relative min-h-[220vh] md:min-h-[260vh]">
       <div className="sticky top-0 flex h-[100dvh] items-center overflow-hidden">
         <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-6 md:grid-cols-2">
-          <motion.div style={{ y: textY }} className="relative z-10 order-2 md:order-1">
+          <motion.div style={{ y: textY }} className="order-2 md:order-1">
             <p className="eyebrow">The Perfumes</p>
             <h2 className="mt-3 text-fluid-3xl leading-[1.05]">
               Opened once,
@@ -36,30 +35,31 @@ export default function PerfumeScrollSection({ accent = '#C9A227' }: { accent?: 
               remembered always
             </h2>
             <div className="rule-gold my-8 w-32" />
-
             <ul className="space-y-6">
-              {BEATS.map((b, i) => {
-                const start = 0.2 + i * 0.2
-                return (
-                  <Beat key={b.k} label={b.k} value={b.v} progress={scrollYProgress} start={start} />
-                )
-              })}
+              {BEATS.map((b, i) => (
+                <Beat
+                  key={b.k}
+                  label={b.k}
+                  value={b.v}
+                  progress={scrollYProgress}
+                  start={0.2 + i * 0.2}
+                />
+              ))}
             </ul>
           </motion.div>
 
-          <ViewSlot
-            ref={slot}
+          <LocalCanvas
             className="order-1 aspect-square w-full md:order-2 md:aspect-auto md:h-[70vh]"
+            cameraZ={4.4}
+            preset="studio"
           >
-            {ready && (
-              <PerfumeScrollScene
-                progress={scrollYProgress}
-                accent={accent}
-                tier={tier}
-                reduced={reduced}
-              />
-            )}
-          </ViewSlot>
+            <PerfumeScrollScene
+              progress={scrollYProgress}
+              accent={accent}
+              tier={tier}
+              reduced={reduced}
+            />
+          </LocalCanvas>
         </div>
       </div>
     </section>
@@ -74,7 +74,7 @@ function Beat({
 }: {
   label: string
   value: string
-  progress: ReturnType<typeof useScroll>['scrollYProgress']
+  progress: MotionValue<number>
   start: number
 }) {
   const opacity = useTransform(progress, [start - 0.08, start + 0.06], [0.18, 1])

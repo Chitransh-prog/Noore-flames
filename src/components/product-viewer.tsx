@@ -1,44 +1,44 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { Suspense } from 'react'
-import { useGLTF, OrbitControls, Stage } from '@react-three/drei'
+import { OrbitControls } from '@react-three/drei'
+import { useDeviceTier } from '@/lib/hooks/use-device-tier'
+import type { ProductKind } from '@/lib/commerce/types'
 
 const SceneShell = dynamic(() => import('@/components/three/scene-shell'), { ssr: false })
-const PerfumeBottle = dynamic(() => import('@/components/three/perfume-bottle'), { ssr: false })
-const CandleFlame = dynamic(() => import('@/components/three/candle-flame'), { ssr: false })
-
-function GlbModel({ url }: { url: string }) {
-  const { scene } = useGLTF(url)
-  return (
-    <Stage intensity={0.4} environment={null} adjustCamera={1.1}>
-      <primitive object={scene} />
-    </Stage>
-  )
-}
+const ProductModel = dynamic(() => import('@/components/three/models/product-model'), { ssr: false })
 
 export default function ProductViewer({
+  kind,
+  accent,
+  quote,
   modelUrl,
-  accent = '#C9A227',
-  isCandle = false,
 }: {
-  modelUrl?: string
+  kind: ProductKind
   accent?: string
-  isCandle?: boolean
+  quote?: string
+  modelUrl?: string
 }) {
+  const { tier, reduced, ready } = useDeviceTier()
+  if (!ready) return <div className="aspect-square w-full bg-parchment" />
+
   return (
     <div className="relative aspect-square w-full">
-      <SceneShell cameraZ={4}>
-        <Suspense fallback={null}>
-          {modelUrl ? <GlbModel url={modelUrl} /> : <PerfumeBottle accent={accent} autoRotate={false} />}
-          {isCandle && <CandleFlame position={[0, 0.9, 0]} />}
-        </Suspense>
+      <SceneShell cameraZ={kind === 'candle' ? 4.4 : 4}>
+        <ProductModel
+          kind={kind}
+          accent={accent}
+          quote={quote}
+          modelUrl={modelUrl}
+          tier={tier}
+          autoRotate={!reduced}
+        />
         <OrbitControls
           enablePan={false}
           enableZoom={false}
           minPolarAngle={Math.PI / 3}
           maxPolarAngle={Math.PI / 1.8}
-          autoRotate
+          autoRotate={!reduced}
           autoRotateSpeed={0.7}
         />
       </SceneShell>

@@ -66,6 +66,9 @@ importers:
         specifier: ^5.0.14
         version: 5.0.14(@types/react@19.2.18)(react@19.2.8)(use-sync-external-store@1.6.0(react@19.2.8))
     devDependencies:
+      '@sanity/client':
+        specifier: ^7.26.2
+        version: 7.26.2
       '@tailwindcss/postcss':
         specifier: ^4
         version: 4.3.3

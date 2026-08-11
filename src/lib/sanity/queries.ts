@@ -1,9 +1,12 @@
 import { groq } from 'next-sanity'
 
 const productFields = groq`
-  _id, title, "slug": slug.current, kind, tagline, price, compareAtPrice,
-  sizeMl, stock, notes, candleQuote, accentColor, forWomen, featured,
-  images, "model3dUrl": model3d.asset->url
+  _id, title, "slug": slug.current, kind, tagline, sku, badge,
+  variants[]{ _key, label, price, compareAtPrice, stock, sku },
+  notes, ingredients, howToUse, longevity, burnTime, candleQuote,
+  accentColor, forWomen, featured,
+  images[]{ ..., alt },
+  "model3dUrl": model3d.asset->url
 `
 
 export const ALL_PRODUCTS_QUERY = groq`
@@ -12,6 +15,10 @@ export const ALL_PRODUCTS_QUERY = groq`
 
 export const FEATURED_PRODUCTS_QUERY = groq`
   *[_type == "product" && featured == true] | order(_createdAt asc)[0...4] { ${productFields} }
+`
+
+export const PRODUCTS_BY_KIND_QUERY = groq`
+  *[_type == "product" && kind == $kind] | order(_createdAt asc) { ${productFields} }
 `
 
 export const PRODUCT_BY_SLUG_QUERY = groq`
@@ -30,8 +37,6 @@ export const COLLECTION_BY_SLUG_QUERY = groq`
     "products": products[]-> { ${productFields} }
   }
 `
-
-export const COLLECTION_SLUGS_QUERY = groq`*[_type == "collection" && defined(slug.current)].slug.current`
 
 export const SITE_SETTINGS_QUERY = groq`*[_type == "siteSettings"][0]`
 

@@ -2,8 +2,9 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { ShoppingBag } from 'lucide-react'
+import { ShoppingBag, Heart } from 'lucide-react'
 import { useCart } from '@/lib/cart-store'
+import { useWishlist } from '@/lib/wishlist-store'
 import { cn } from '@/lib/utils'
 
 const NAV = [
@@ -19,6 +20,7 @@ export default function SiteHeader() {
   const [mounted, setMounted] = useState(false)
   const count = useCart((s) => s.count())
   const toggle = useCart((s) => s.toggle)
+  const wishCount = useWishlist((s) => s.items.length)
 
   useEffect(() => setMounted(true), [])
   useEffect(() => {
@@ -53,6 +55,15 @@ export default function SiteHeader() {
               {item.label}
             </Link>
           ))}
+          <Link href="/wishlist" aria-label="Wishlist" className="relative">
+            <Heart className="size-5" strokeWidth={1.25} />
+            {mounted && wishCount > 0 && (
+              <span className="absolute -right-2 -top-2 grid size-4 place-items-center rounded-full bg-gold text-[10px] text-ivory">
+                {wishCount}
+              </span>
+            )}
+          </Link>
+
           <button onClick={() => toggle(true)} aria-label="Open cart" className="relative">
             <ShoppingBag className="size-5" strokeWidth={1.25} />
             {mounted && count > 0 && (

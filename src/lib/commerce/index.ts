@@ -49,3 +49,8 @@ export async function getHeroSlides(): Promise<HeroSlide[]> {
   const { HERO_SLIDES_QUERY } = await import('@/lib/sanity/queries')
   return sanityClient.fetch(HERO_SLIDES_QUERY, {}, { next: { revalidate: 300, tags: ['heroSlide'] } })
 }
+
+export async function getProductsByKind(kind: string) {
+  const { PRODUCTS_BY_KIND_QUERY } = await import('@/lib/sanity/queries')
+  return sanityClient.fetch(PRODUCTS_BY_KIND_QUERY, { kind }, { next: { revalidate: 60, tags: ['product'] } })
+}

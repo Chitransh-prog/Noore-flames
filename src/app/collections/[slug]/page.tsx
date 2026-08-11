@@ -1,30 +1,76 @@
 import { notFound } from 'next/navigation'
+import CollectionHero from '@/components/collections/collection-hero'
 import ProductCard from '@/components/product-card'
 import Reveal from '@/components/reveal'
-import { getCollection } from '@/lib/commerce'
+import { getAllProducts, getCollection } from '@/lib/commerce'
+import { COLLECTIONS, getCollectionConfig } from '@/lib/collections-config'
 import type { Product } from '@/lib/commerce/types'
 
 export const revalidate = 60
 
+export function generateStaticParams() {
+  return COLLECTIONS.map((c) => ({ slug: c.slug }))
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
+  const config = getCollectionConfig(slug)
+  return { title: config?.title ?? 'Collection', description: config?.intro }
+}
+
 export default async function CollectionPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const collection = await getCollection(slug)
-  if (!collection) notFound()
+  const config = getCollectionConfig(slug)
+  if (!config) notFound()
+
+  // A curated Sanity collection wins; otherwise derive from all products.
+  const [curated, all] = await Promise.all([
+    getCollection(slug).catch(() => null),
+    getAllProducts().catch(() => [] as Product[]),
+  ])
+
+  let products: Product[] = curated?.products?.length ? curated.products : []
+
+  if (!products.length) {
+    products = all.filter((p) => {
+      if (config.kind) return p.kind === config.kind
+      if (config.filter === 'forWomen') return p.forWomen
+      return true
+    })
+  }
+
+  const title = curated?.title ?? config.title
+  const intro = curated?.intro ?? config.intro
 
   return (
-    <section className="mx-auto max-w-7xl px-6 pt-40">
-      <Reveal className="text-center">
-        <p className="eyebrow">Collection</p>
-        <h1 className="mt-3 text-5xl">{collection.title}</h1>
-        {collection.intro && <p className="mx-auto mt-5 max-w-xl text-smoke">{collection.intro}</p>}
-        <div className="rule-gold mx-auto mt-8 w-40" />
-      </Reveal>
+    <>
+      <CollectionHero kind={config.kind} title={title} intro={intro} dark={config.dark} />
 
-      <div className="mt-16 grid grid-cols-2 gap-x-6 gap-y-14 lg:grid-cols-3">
-        {collection.products?.map((p: Product, i: number) => (
-          <Reveal key={p._id} delay={i * 0.06}><ProductCard product={p} /></Reveal>
-        ))}
-      </div>
-    </section>
+      <section className="mx-auto max-w-7xl px-6 py-20">
+        {products.length === 0 ? (
+          <div className="py-24 text-center">
+            <p className="text-sm text-smoke">
+              No products in this collection yet.
+            </p>
+            <p className="mt-2 text-xs text-smoke/70">
+              {all.length === 0
+                ? 'The catalogue is empty — add products in /studio.'
+                : `${all.length} products exist, but none match "${config.kind ?? config.filter}".`}
+            </p>
+          </div>
+        ) : (
+          <>
+            <p className="eyebrow mb-10">{products.length} products</p>
+            <div className="grid grid-cols-2 gap-x-6 gap-y-14 lg:grid-cols-3">
+              {products.map((p, i) => (
+                <Reveal key={p._id} delay={(i % 3) * 0.08}>
+                  <ProductCard product={p} />
+                </Reveal>
+              ))}
+            </div>
+          </>
+        )}
+      </section>
+    </>
   )
 }

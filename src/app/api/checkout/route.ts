@@ -3,17 +3,22 @@ import Razorpay from 'razorpay'
 import { sanityClient, sanityWriteClient } from '@/lib/sanity/client'
 import type { CartLine, CustomerDetails } from '@/lib/commerce/types'
 
-const razorpay = new Razorpay({
-  key_id: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
-  key_secret: process.env.RAZORPAY_KEY_SECRET!,
-})
+export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
+
+function getRazorpay() {
+  const key_id = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID
+  const key_secret = process.env.RAZORPAY_KEY_SECRET
+  if (!key_id || !key_secret) throw new Error('Payment gateway is not configured')
+  return new Razorpay({ key_id, key_secret })
+}
 
 export async function POST(req: Request) {
   try {
+    const razorpay = getRazorpay()
     const { lines, customer }: { lines: CartLine[]; customer: CustomerDetails } = await req.json()
     if (!lines?.length) return NextResponse.json({ error: 'Cart is empty' }, { status: 400 })
 
-    // Re-price on the server — never trust client-side prices.
     const ids = lines.map((l) => l.productId)
     const server: { _id: string; title: string; price: number; stock: number }[] =
       await sanityClient.fetch(`*[_type == "product" && _id in $ids]{_id, title, price, stock}`, { ids })
@@ -32,7 +37,7 @@ export async function POST(req: Request) {
     const orderNumber = `NEF-${Date.now().toString().slice(-8)}`
 
     const rzpOrder = await razorpay.orders.create({
-      amount: Math.round(total * 100), // paise
+      amount: Math.round(total * 100),
       currency: 'INR',
       receipt: orderNumber,
     })

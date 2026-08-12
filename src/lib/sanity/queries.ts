@@ -3,7 +3,7 @@ import { groq } from 'next-sanity'
 const productFields = groq`
   _id, title, "slug": slug.current, kind, tagline, sku, badge,
   variants[]{ _key, label, price, compareAtPrice, stock, sku },
-  notes, ingredients, howToUse, longevity, burnTime, candleQuote,
+  notes, ingredients, howToUse, longevity, burnTime, candleShape, candleQuote,
   accentColor, forWomen, featured,
   images[]{ ..., alt },
   "model3dUrl": model3d.asset->url

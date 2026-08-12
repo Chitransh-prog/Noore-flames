@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Noor-e-Flames
 
-## Getting Started
+E-commerce storefront for Noor-e-Flames — luxury perfumes, traditional attars
+and hand-poured candles. New Delhi.
 
-First, run the development server:
+**Stack:** Next.js 16 (App Router, Turbopack) · Sanity CMS (embedded Studio at
+`/studio`) · Three.js / React Three Fiber · Razorpay · Tailwind v4 · Zustand
+
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+pnpm approve-builds          # allow esbuild's post-install
+cp .env.example .env.local   # then fill it in
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Storefront: http://localhost:3000 · Studio: http://localhost:3000/studio
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> Use **pnpm**, not npm. Mixing them breaks the dependency tree.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Seeding content
 
-## Learn More
+```bash
+node scripts/seed.mjs                  # products, collections, settings
+node scripts/seed.mjs --signature-only # the client's core 8 only
+node scripts/fetch-images.mjs --init   # writes image-urls.json + search terms
+node scripts/fetch-images.mjs          # downloads and uploads images
+node scripts/check.mjs                 # verify what's in the dataset
+```
 
-To learn more about Next.js, take a look at the following resources:
+Image sources must be commercially licensed (Unsplash / Pexels / client-supplied).
+Not Pinterest.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`seed.mjs` uses `createOrReplace`, so re-running **overwrites Studio edits**.
+Retire it once real content is being entered.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Architecture notes
 
-## Deploy on Vercel
+- `src/lib/commerce/` — the only place that talks to the CMS. Swap in Medusa v2
+  by reimplementing these functions; no storefront component changes.
+- `src/components/three/` — `LocalCanvas` mounts one canvas per section via
+  IntersectionObserver. Models are procedural, with `.glb` override per product.
+- `useDeviceTier()` decides material quality. It must never gate whether a
+  canvas mounts, only what it renders.
+- 3D scenes need an `<Environment>` — transmission materials render as flat
+  opaque colour without one.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Known gaps
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Stock decrement on checkout is not transactional; two simultaneous buyers of
+  the last unit both succeed. Acceptable at current volume.
+- Sculpted candles (bear, rose, cube) fall back to the cylindrical jar model.
+  They need photography or a `.glb`.
+- Product copy is placeholder written in brand voice — not client-approved.
+- Razorpay is on test keys. Live mode needs the client's account number, IFSC,
+  account holder name and GST.
+
+## Deploy
+
+Vercel. Set every variable from `.env.example` in project settings, add the
+deployed domain to Sanity's CORS origins, and point a Sanity webhook at
+`/api/revalidate?secret=SANITY_REVALIDATE_SECRET`.

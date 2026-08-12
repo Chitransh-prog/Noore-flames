@@ -12,11 +12,13 @@ export default function ProductViewer({
   kind,
   accent,
   quote,
+  shape,
   modelUrl,
 }: {
   kind: ProductKind
   accent?: string
   quote?: string
+  shape?: 'jar' | 'bear' | 'sphere' | 'pillar'
   modelUrl?: string
 }) {
   const { tier, reduced, ready } = useDeviceTier()
@@ -29,6 +31,7 @@ export default function ProductViewer({
           kind={kind}
           accent={accent}
           quote={quote}
+          shape={shape}
           modelUrl={modelUrl}
           tier={tier}
           autoRotate={!reduced}

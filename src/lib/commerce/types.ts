@@ -26,6 +26,7 @@ export interface Product {
   howToUse?: string
   longevity?: string
   burnTime?: string
+  candleShape?: 'jar' | 'bear' | 'sphere' | 'pillar'
   candleQuote?: string
   images: (Image & { alt?: string })[]
   accentColor?: string

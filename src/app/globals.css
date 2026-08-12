@@ -1,12 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ivory: #F7F4EF;
-  --color-parchment: #EDE7DD;
-  --color-gold: #C9A227;
+  --color-ivory: #F3F2F2;
+  --color-parchment: #EAE9E9;
+  --color-gold: #B68235;
+  --color-gold-deep: #7D5411;   /* text-safe gold — passes contrast on ivory */
   --color-gold-light: #E3C767;
-  --color-charcoal: #15130F;
-  --color-smoke: #6B6459;
+  --color-charcoal: #201F1D;
+  --color-smoke: #6E6A64;
 
   --font-display: var(--font-cormorant), Georgia, serif;
   --font-body: var(--font-jost), system-ui, sans-serif;
@@ -52,7 +53,7 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 300; }
   font-size: clamp(0.625rem, 0.6rem + 0.12vw, 0.6875rem);
   letter-spacing: 0.34em;
   text-transform: uppercase;
-  color: var(--color-smoke);
+  color: var(--color-gold-deep);
 }
 
 .rule-gold {
@@ -82,4 +83,20 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 300; }
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* tabular numerals wherever prices appear */
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* label / value rows — borrowed from the reference; far more legible
+   than a cramped three-column notes grid */
+.spec-row {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-charcoal) 14%, transparent);
+}
+@media (max-width: 480px) {
+  .spec-row { grid-template-columns: 1fr; gap: 0.25rem; }
 }

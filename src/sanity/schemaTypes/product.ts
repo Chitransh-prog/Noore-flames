@@ -77,6 +77,20 @@ export const product = defineType({
       hidden: ({ parent }) => parent?.kind !== 'candle',
     }),
     defineField({
+      name: 'candleShape', title: 'Candle Shape', type: 'string', group: 'media',
+      description: 'Drives which 3D model renders on the product page',
+      options: {
+        list: [
+          { title: 'Jar / Vessel', value: 'jar' },
+          { title: 'Bear', value: 'bear' },
+          { title: 'Sphere', value: 'sphere' },
+          { title: 'Ribbed Pillar', value: 'pillar' },
+        ],
+      },
+      initialValue: 'jar',
+      hidden: ({ parent }) => parent?.kind !== 'candle',
+    }),
+    defineField({
       name: 'candleQuote', type: 'string', group: 'detail',
       description: 'The line printed on the jar',
       hidden: ({ parent }) => parent?.kind !== 'candle',

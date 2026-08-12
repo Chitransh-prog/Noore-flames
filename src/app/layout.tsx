@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Cormorant_Garamond, Jost } from 'next/font/google'
 import './globals.css'
+import AnnouncementBar from '@/components/announcement-bar'
 import SiteHeader from '@/components/site-header'
 import SiteFooter from '@/components/site-footer'
 import CartDrawer from '@/components/cart-drawer'
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             It is a Client Component, which is what makes the ssr:false
             dynamic import of CanvasRoot legal. */}
         <ScrollProvider>
+          <AnnouncementBar />
           <SiteHeader />
           <main>{children}</main>
           <CartDrawer />

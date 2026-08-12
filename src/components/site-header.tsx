@@ -36,9 +36,9 @@ export default function SiteHeader() {
   return (
     <header
       className={cn(
-        'fixed inset-x-0 top-0 z-50 transition-all duration-500',
+        'fixed inset-x-0 top-[38px] z-50 transition-all duration-500',
         scrolled
-          ? 'bg-ivory/92 py-2 shadow-[0_1px_0_rgba(201,162,39,0.22)] backdrop-blur-md'
+          ? 'bg-ivory/94 py-2 shadow-[0_1px_0_rgba(182,130,53,0.22)] backdrop-blur-md'
           : 'py-4',
       )}
     >

@@ -37,14 +37,17 @@ export default function AddToCart({ product }: { product: Product }) {
 
   return (
     <div className="mt-8">
-      <p className="text-fluid-xl">
-        {inr(variant.price)}
+      <div className="flex flex-wrap items-baseline gap-4">
+        <p className="display text-fluid-xl tnum">
+          {inr(variant.price)}
         {variant.compareAtPrice && variant.compareAtPrice > variant.price && (
           <span className="ml-3 text-base text-smoke line-through">
             {inr(variant.compareAtPrice)}
           </span>
-        )}
-      </p>
+          )}
+        </p>
+        <span className="eyebrow !text-smoke">Inclusive of all taxes</span>
+      </div>
 
       {variants.length > 1 && (
         <div className="mt-6">

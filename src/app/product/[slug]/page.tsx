@@ -5,6 +5,7 @@ import ProductViewer from '@/components/product-viewer'
 import AddToCart from '@/components/add-to-cart'
 import ProductCard from '@/components/product-card'
 import ProductDetails from '@/components/product-details'
+import ProductSpecs from '@/components/product-specs'
 import Reveal from '@/components/reveal'
 import { getProduct, getProductSlugs } from '@/lib/commerce'
 import { urlFor } from '@/lib/sanity/image'
@@ -114,20 +115,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             </blockquote>
           )}
 
-          {product.notes && (
-            <div className="mt-9 grid grid-cols-3 gap-5">
-              {(['top', 'heart', 'base'] as const).map((k) =>
-                product.notes?.[k]?.length ? (
-                  <div key={k}>
-                    <p className="eyebrow text-gold">{k} Notes</p>
-                    <p className="mt-2 text-sm leading-relaxed text-smoke">
-                      {product.notes[k]!.join(', ')}
-                    </p>
-                  </div>
-                ) : null,
-              )}
-            </div>
-          )}
+          <ProductSpecs product={product} />
 
           <AddToCart product={product} />
 

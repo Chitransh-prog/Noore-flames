@@ -4,6 +4,7 @@ import { urlFor } from '@/lib/sanity/image'
 import { inr } from '@/lib/utils'
 import { fromPrice, totalStock, type Product } from '@/lib/commerce/types'
 import WishlistButton from '@/components/wishlist-button'
+import QuickAdd from '@/components/quick-add'
 
 export default function ProductCard({ product }: { product: Product }) {
   const price = fromPrice(product)
@@ -39,6 +40,8 @@ export default function ProductCard({ product }: { product: Product }) {
             {product.badge}
           </span>
         )}
+        {!out && <QuickAdd product={product} />}
+
         {out && (
           <span className="eyebrow absolute inset-x-0 bottom-0 bg-charcoal/85 py-2 text-center !text-ivory">
             Sold Out

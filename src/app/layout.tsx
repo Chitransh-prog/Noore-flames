@@ -1,15 +1,19 @@
 import type { Metadata } from 'next'
-import { Cormorant_Garamond, Jost } from 'next/font/google'
+import { Cormorant_Garamond, Jost, Geist } from 'next/font/google'
 import './globals.css'
 import AnnouncementBar from '@/components/announcement-bar'
 import SiteHeader from '@/components/site-header'
 import SiteFooter from '@/components/site-footer'
 import CartDrawer from '@/components/cart-drawer'
 import ScrollProvider from '@/components/scroll-provider'
+import { cn } from "@/lib/utils";
+
+const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
-  weight: ['300', '400', '500'],
+  weight: ['300', '400', '500', '600'],
+  style: ['normal', 'italic'],
   variable: '--font-cormorant',
   display: 'swap',
 })
@@ -40,7 +44,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${jost.variable}`}>
+    <html lang="en" className={cn(cormorant.variable, jost.variable, "font-sans", geist.variable)}>
       <body suppressHydrationWarning>
         {/* ScrollProvider mounts Lenis and the shared WebGL canvas.
             It is a Client Component, which is what makes the ssr:false

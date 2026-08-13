@@ -1,9 +1,10 @@
 import Link from 'next/link'
+import Newsletter from '@/components/sections/newsletter'
 
 export default function SiteFooter() {
   return (
     <footer className="relative mt-32 bg-charcoal px-6 py-20 text-ivory grain">
-      <div className="mx-auto grid max-w-7xl gap-12 md:grid-cols-4">
+      <div className="mx-auto grid max-w-7xl gap-12 md:grid-cols-5">
         <div className="md:col-span-2">
           <p className="display text-3xl tracking-[0.18em]">NOOR·E·FLAMES</p>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-ivory/60">
@@ -19,6 +20,10 @@ export default function SiteFooter() {
             <li><Link href="/collections/candles">Candles</Link></li>
           </ul>
         </div>
+        <div className="md:col-span-1">
+          <Newsletter />
+        </div>
+
         <div>
           <p className="eyebrow text-gold">Contact</p>
           <ul className="mt-4 space-y-2 text-sm text-ivory/70">

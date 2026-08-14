@@ -42,7 +42,7 @@ export const SITE_SETTINGS_QUERY = groq`*[_type == "siteSettings"][0]`
 
 export const HERO_SLIDES_QUERY = groq`
   *[_type == "heroSlide"] | order(order asc) {
-    _id, productImage, secondaryImage, productName, price, tagline,
-    ctaText, ctaLink, secondaryLinkText, secondaryLink
+    _id, productImage, secondaryImage, eyebrow, headline, productName,
+    price, tagline, ctaText, ctaLink, secondaryLinkText, secondaryLink
   }
 `

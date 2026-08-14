@@ -49,6 +49,8 @@ export interface HeroSlide {
   _id: string
   productImage: any
   secondaryImage?: any
+  eyebrow?: string
+  headline?: string
   productName: string
   price?: string
   tagline?: string

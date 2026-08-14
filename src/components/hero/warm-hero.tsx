@@ -2,11 +2,25 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, Fragment } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { urlFor } from '@/lib/sanity/image'
 import type { HeroSlide } from '@/lib/commerce'
+
+/** Render *asterisked* words as italic cream. */
+function renderHeadline(text: string) {
+  const parts = text.split(/(\*[^*]+\*)/g)
+  return parts.map((part, i) =>
+    part.startsWith('*') && part.endsWith('*') ? (
+      <em key={i} className="italic text-[color:var(--warm-cream)]">
+        {part.slice(1, -1)}
+      </em>
+    ) : (
+      <Fragment key={i}>{part}</Fragment>
+    ),
+  )
+}
 
 export default function WarmHero({ slides = [] }: { slides?: HeroSlide[] }) {
   const [index, setIndex] = useState(0)
@@ -34,8 +48,7 @@ export default function WarmHero({ slides = [] }: { slides?: HeroSlide[] }) {
         <div className="max-w-md px-6 text-center">
           <p className="display text-2xl">Add a hero slide in the Studio</p>
           <p className="mt-3 text-sm opacity-70">
-            /studio → New → Hero Slide. Upload a transparent PNG of a bottle,
-            set a price and CTA, publish.
+            /studio → New → Hero Slide. Upload an image, set headline and CTA, publish.
           </p>
         </div>
       </section>
@@ -54,17 +67,26 @@ export default function WarmHero({ slides = [] }: { slides?: HeroSlide[] }) {
         <div className="relative z-10 mx-3 mt-6 grid gap-8 px-2 pb-24 sm:mx-6 sm:mt-10 sm:pb-24 lg:grid-cols-[1fr_1.15fr_1fr] lg:items-center">
           <div className="max-w-md">
             <AnimatePresence mode="wait">
-              <motion.h1
+              <motion.div
                 key={primary._id + '-h'}
                 initial={reduced ? {} : { opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduced ? {} : { opacity: 0, y: -12 }}
                 transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                className="display text-[clamp(2.6rem,6.5vw,4.8rem)] font-light leading-[1.02]"
               >
-                Evoke Every<br />Emotion with<br />
-                <em className="italic text-[color:var(--warm-cream)]">Fragrance</em>
-              </motion.h1>
+                {primary.eyebrow && (
+                  <p className="eyebrow !text-[color:var(--warm-cream)]">
+                    {primary.eyebrow}
+                  </p>
+                )}
+                <h1 className="display mt-3 text-[clamp(2.6rem,6.5vw,4.8rem)] font-light leading-[1.02]">
+                  {primary.headline ? renderHeadline(primary.headline) : (
+                    <>Evoke Every<br />Emotion with<br />
+                    <em className="italic text-[color:var(--warm-cream)]">Fragrance</em>
+                    </>
+                  )}
+                </h1>
+              </motion.div>
             </AnimatePresence>
           </div>
 
@@ -122,9 +144,13 @@ export default function WarmHero({ slides = [] }: { slides?: HeroSlide[] }) {
                 transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
               >
                 {primary.price && (
-                  <p className="display text-4xl tnum text-[color:var(--warm-cream)]">{primary.price}</p>
+                  <p className="display text-4xl tnum text-[color:var(--warm-cream)]">
+                    {primary.price}
+                  </p>
                 )}
-                <p className="mt-2 text-sm text-[color:var(--warm-muted)]">{primary.productName}</p>
+                <p className="mt-2 text-sm text-[color:var(--warm-muted)]">
+                  {primary.productName}
+                </p>
 
                 {slides.length > 1 && (
                   <div className="mt-4 flex items-center gap-4 lg:justify-end">
@@ -151,7 +177,7 @@ export default function WarmHero({ slides = [] }: { slides?: HeroSlide[] }) {
                   </p>
                 )}
 
-                <div className="mt-6 flex items-center gap-4 lg:justify-end">
+                <div className="mt-6 flex flex-wrap items-center gap-4 lg:justify-end">
                   <Link
                     href={primary.ctaLink}
                     className="rounded-md bg-[color:var(--warm-cream)] px-6 py-3 text-sm font-medium text-[color:var(--warm-charcoal)] transition-transform hover:-translate-y-0.5"
@@ -167,6 +193,24 @@ export default function WarmHero({ slides = [] }: { slides?: HeroSlide[] }) {
                     </Link>
                   )}
                 </div>
+
+                {slides.length > 1 && (
+                  <div className="mt-6 flex gap-2 lg:justify-end">
+                    {slides.map((s, i) => (
+                      <button
+                        key={s._id}
+                        onClick={() => setIndex(i)}
+                        aria-label={`Slide ${i + 1}`}
+                        aria-current={i === index}
+                        className={`h-1 w-8 transition-colors ${
+                          i === index
+                            ? 'bg-[color:var(--warm-cream)]'
+                            : 'bg-[color:var(--warm-line)] hover:bg-[color:var(--warm-cream)]/50'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                )}
               </motion.div>
             </AnimatePresence>
           </div>

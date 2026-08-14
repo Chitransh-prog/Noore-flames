@@ -1,6 +1,4 @@
 'use client'
-
-import TeddyCandle from './models/teddy-candle'
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import {} from '@react-three/drei'
@@ -81,7 +79,6 @@ export default function CandleScrollScene({
     <>
 
       <group ref={group} position={[0, -0.4, 0]}>
-      <TeddyCandle tier={tier} autoRotate={false} lit={!reduced} />
         {/* amber glass vessel */}
         <mesh>
           <cylinderGeometry args={[0.72, 0.66, 1.5, seg, 1, true]} />

@@ -49,7 +49,7 @@ export default function LocalCanvas({
             depth: true,
           }}
           performance={{ min: 0.5 }}
-          frameloop="demand" /* renders only when scene changes — huge idle cost saving */
+          frameloop="always" /* renders only when scene changes — huge idle cost saving */
           style={{ width: '100%', height: '100%' }}
         >
           <PerspectiveCamera makeDefault position={[0, 0.2, cameraZ]} fov={38} />

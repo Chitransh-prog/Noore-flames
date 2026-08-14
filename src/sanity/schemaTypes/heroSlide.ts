@@ -5,21 +5,45 @@ export const heroSlide = defineType({
   title: 'Hero Slide',
   type: 'document',
   fields: [
-    defineField({ name: 'title', type: 'string', description: 'Internal label only' }),
-    defineField({ name: 'order', type: 'number', initialValue: 0 }),
     defineField({
-      name: 'image', type: 'image',
+      name: 'productImage',
+      title: 'Product Image (transparent PNG preferred)',
+      type: 'image',
       options: { hotspot: true },
-      description: 'Cinematic still — 2400px wide minimum, dark or dimmable',
       validation: (r) => r.required(),
     }),
     defineField({
-      name: 'video', title: 'Video (optional, muted loop)', type: 'file',
-      options: { accept: 'video/mp4' },
-      description: 'Keep under 6MB. The image is used as poster and as the mobile fallback.',
+      name: 'secondaryImage',
+      title: 'Secondary Product Image (the second floating bottle)',
+      type: 'image',
+      options: { hotspot: true },
     }),
-    defineField({ name: 'focal', title: 'Ken Burns Direction', type: 'string',
-      options: { list: ['in', 'out', 'left', 'right'], layout: 'radio' }, initialValue: 'in' }),
+    defineField({ name: 'productName', type: 'string', validation: (r) => r.required() }),
+    defineField({
+      name: 'price', type: 'string',
+      description: 'Displayed as-is, e.g. "₹3,800" or "From ₹2,600"',
+    }),
+    defineField({
+      name: 'tagline', type: 'text', rows: 3,
+      description: 'Short paragraph shown next to the price',
+    }),
+    defineField({
+      name: 'ctaText', type: 'string', initialValue: 'Shop Now',
+    }),
+    defineField({
+      name: 'ctaLink', type: 'string',
+      description: 'e.g. /product/noor-oud-royale or /collections/perfumes',
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'secondaryLinkText', type: 'string', initialValue: 'View collection',
+    }),
+    defineField({
+      name: 'secondaryLink', type: 'string', initialValue: '/collections/all',
+    }),
+    defineField({ name: 'order', type: 'number', initialValue: 0 }),
   ],
-  preview: { select: { title: 'title', media: 'image' } },
+  preview: {
+    select: { title: 'productName', subtitle: 'price', media: 'productImage' },
+  },
 })

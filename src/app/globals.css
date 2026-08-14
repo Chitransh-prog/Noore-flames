@@ -235,3 +235,16 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 300; }
   color: var(--color-gold-deep);
   letter-spacing: 0;
 }
+
+/* Fragsence-style warm palette — scoped to the hero container.
+   Uses standard CSS vars so we don't disturb the site-wide @theme. */
+.hero-warm {
+  --warm-copper: #C97A5A;
+  --warm-terra: #B8654A;
+  --warm-cream: #E8D0BA;
+  --warm-charcoal: #1A1310;
+  --warm-panel: rgba(26, 19, 16, 0.72);
+  --warm-line: rgba(232, 208, 186, 0.18);
+  --warm-text: #F0DFCC;
+  --warm-muted: rgba(240, 223, 204, 0.65);
+}

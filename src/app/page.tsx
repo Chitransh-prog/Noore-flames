@@ -1,4 +1,4 @@
-import SimpleHero from '@/components/hero/simple-hero'
+import WarmHero from '@/components/hero/warm-hero'
 import BestCollection from '@/components/sections/best-collection'
 import AudienceDuo from '@/components/sections/audience-duo'
 import WarmAssurances from '@/components/sections/warm-assurances'
@@ -23,7 +23,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <SimpleHero slides={slides} />
+      <WarmHero products={all} />
 
       <section className="mx-auto max-w-3xl px-6 pt-20 text-center">
         <Reveal>

@@ -7,6 +7,7 @@ import { useCart } from '@/lib/cart-store'
 import { useWishlist } from '@/lib/wishlist-store'
 import MobileNav from '@/components/mobile-nav'
 import { cn } from '@/lib/utils'
+import Image from 'next/image'
 
 const LEFT = [
   { href: '/collections/perfumes', label: 'Perfumes' },
@@ -26,6 +27,7 @@ export default function SiteHeader() {
   const wishCount = useWishlist((s) => s.items.length)
 
   useEffect(() => setMounted(true), [])
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
     onScroll()
@@ -39,35 +41,39 @@ export default function SiteHeader() {
         'fixed inset-x-0 top-[38px] z-50 transition-all duration-500',
         scrolled
           ? 'bg-ivory/94 py-2 shadow-[0_1px_0_rgba(182,130,53,0.22)] backdrop-blur-md'
-          : 'py-4',
+          : 'bg-ivory/85 py-4 backdrop-blur-sm',
       )}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        {/* left — hamburger below lg, links above */}
         <div className="flex flex-1 items-center gap-7">
           <MobileNav />
           <nav className="hidden gap-7 lg:flex">
             {LEFT.map((item) => (
-              <Link key={item.href} href={item.href} className="eyebrow hover:text-gold transition-colors">
+              <Link key={item.href} href={item.href} className="eyebrow transition-colors hover:text-gold">
                 {item.label}
               </Link>
             ))}
           </nav>
         </div>
 
-        {/* centre — wordmark */}
-        <Link
-          href="/"
-          className="display shrink-0 text-[clamp(0.95rem,2.6vw,1.5rem)] tracking-[0.16em] sm:tracking-[0.2em]"
-        >
-          NOOR<span className="text-gold">·</span>E<span className="text-gold">·</span>FLAMES
+        <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="Noor-e-Flames — Home">
+          <Image
+            src="/Logo.png"
+            alt=""
+            width={180}
+            height={48}
+            priority
+            className="h-8 w-auto sm:h-10"
+          />
+          <span className="display hidden text-[clamp(1rem,1.6vw,1.35rem)] font-light tracking-[0.16em] sm:inline">
+            Noor-e-Flames
+          </span>
         </Link>
 
-        {/* right */}
         <div className="flex flex-1 items-center justify-end gap-5 sm:gap-7">
           <nav className="hidden gap-7 lg:flex">
             {RIGHT.map((item) => (
-              <Link key={item.href} href={item.href} className="eyebrow hover:text-gold transition-colors">
+              <Link key={item.href} href={item.href} className="eyebrow transition-colors hover:text-gold">
                 {item.label}
               </Link>
             ))}

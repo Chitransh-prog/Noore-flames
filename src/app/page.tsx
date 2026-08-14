@@ -23,7 +23,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <WarmHero products={all} />
+      <WarmHero slides={slides} />
 
       <section className="mx-auto max-w-3xl px-6 pt-20 text-center">
         <Reveal>

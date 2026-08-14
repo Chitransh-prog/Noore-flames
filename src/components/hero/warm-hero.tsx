@@ -9,7 +9,6 @@ import { urlFor } from '@/lib/sanity/image'
 import type { HeroSlide } from '@/lib/commerce'
 import { cn } from '@/lib/utils'
 
-/** Wrap *asterisked* words in italic cream. */
 function renderHeadline(text: string) {
   return text.split(/(\*[^*]+\*)/g).map((part, i) =>
     part.startsWith('*') && part.endsWith('*') ? (
@@ -22,10 +21,16 @@ function renderHeadline(text: string) {
   )
 }
 
-const POSITION_CLASSES = {
-  left: 'items-center justify-start text-left',
+const DESKTOP_POS = {
+  left: 'md:items-center md:justify-start md:text-left',
+  center: 'md:items-center md:justify-center md:text-center',
+  right: 'md:items-center md:justify-end md:text-right',
+} as const
+
+const MOBILE_POS = {
+  top: 'items-start justify-center pt-16 text-center',
   center: 'items-center justify-center text-center',
-  right: 'items-center justify-end text-right',
+  bottom: 'items-end justify-center pb-16 text-center',
 } as const
 
 export default function WarmHero({ slides = [] }: { slides?: HeroSlide[] }) {
@@ -33,14 +38,8 @@ export default function WarmHero({ slides = [] }: { slides?: HeroSlide[] }) {
   const reduced = useReducedMotion()
   const primary = slides[index]
 
-  const next = useCallback(
-    () => setIndex((i) => (i + 1) % Math.max(slides.length, 1)),
-    [slides.length],
-  )
-  const prev = useCallback(
-    () => setIndex((i) => (i - 1 + slides.length) % Math.max(slides.length, 1)),
-    [slides.length],
-  )
+  const next = useCallback(() => setIndex((i) => (i + 1) % Math.max(slides.length, 1)), [slides.length])
+  const prev = useCallback(() => setIndex((i) => (i - 1 + slides.length) % Math.max(slides.length, 1)), [slides.length])
 
   useEffect(() => {
     if (slides.length < 2 || reduced) return
@@ -54,7 +53,7 @@ export default function WarmHero({ slides = [] }: { slides?: HeroSlide[] }) {
         <div className="max-w-md px-6 text-center">
           <p className="display text-2xl">Add a hero slide in the Studio</p>
           <p className="mt-3 text-sm opacity-70">
-            /studio → New → Hero Slide. Upload a background image, write a headline, publish.
+            /studio → New → Hero Slide. Upload a desktop background, write a headline, publish.
           </p>
         </div>
       </section>
@@ -62,7 +61,9 @@ export default function WarmHero({ slides = [] }: { slides?: HeroSlide[] }) {
   }
 
   const overlay = (primary.overlayOpacity ?? 35) / 100
-  const position = POSITION_CLASSES[primary.textPosition ?? 'left']
+  const mobilePos = MOBILE_POS[primary.mobileTextPosition ?? 'bottom']
+  const desktopPos = DESKTOP_POS[primary.textPosition ?? 'left']
+  const desktopAlign = primary.textPosition ?? 'left'
 
   return (
     <section className="hero-warm relative isolate overflow-hidden bg-charcoal px-3 pt-24 sm:px-6 sm:pt-28">
@@ -70,52 +71,67 @@ export default function WarmHero({ slides = [] }: { slides?: HeroSlide[] }) {
         className="relative overflow-hidden rounded-2xl text-[color:var(--warm-text)]"
         style={{ minHeight: 'clamp(560px, 82vh, 900px)' }}
       >
-        {/* full-bleed background — cross-fades between slides */}
         <AnimatePresence mode="sync">
           <motion.div
             key={primary._id + '-bg'}
-            initial={reduced ? {} : { opacity: 0, scale: 1.08 }}
+            initial={reduced ? {} : { opacity: 0, scale: 1.06 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={reduced ? {} : { opacity: 0, scale: 1 }}
             transition={{ duration: 1.4, ease: 'easeInOut' }}
             className="absolute inset-0"
           >
+            {/* Mobile image (portrait), if provided — hidden ≥ md */}
+            {primary.mobileImage ? (
+              <Image
+                src={urlFor(primary.mobileImage).width(1200).quality(82).url()}
+                alt=""
+                fill
+                priority={index === 0}
+                sizes="100vw"
+                className="object-cover md:hidden"
+              />
+            ) : null}
+            {/* Desktop image — always rendered, hidden on mobile only if mobileImage exists */}
             <Image
               src={urlFor(primary.backgroundImage).width(2400).quality(82).url()}
               alt=""
               fill
-              priority={index === 0}
+              priority={index === 0 && !primary.mobileImage}
               sizes="100vw"
-              className="object-cover"
+              className={cn('object-cover', primary.mobileImage && 'hidden md:block')}
             />
           </motion.div>
         </AnimatePresence>
 
-        {/* dark overlay for text contrast — value comes from CMS */}
-        <div
-          className="pointer-events-none absolute inset-0 bg-black"
-          style={{ opacity: overlay }}
-        />
-        {/* gradient at the bottom keeps the CTA area legible over busy photos */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/40 via-black/10 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-black" style={{ opacity: overlay }} />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/50 via-black/15 to-transparent" />
 
-        {/* copy */}
-        <div className={cn('relative z-10 flex h-full min-h-[inherit] px-6 sm:px-12 md:px-16', position)}>
-          <div className={cn(
-            'flex max-w-2xl flex-col py-24',
-            primary.textPosition === 'center' && 'items-center',
-            primary.textPosition === 'right' && 'items-end',
-          )}>
+        {/* Copy — mobile position wins below md, desktop wins from md up */}
+        <div
+          className={cn(
+            'relative z-10 flex h-full min-h-[inherit] px-6 sm:px-12 md:px-16',
+            mobilePos,
+            desktopPos,
+          )}
+        >
+          <div
+            className={cn(
+              'flex max-w-2xl flex-col py-6 md:py-24',
+              (primary.mobileTextPosition ?? 'bottom') !== 'bottom' && 'md:py-24',
+              desktopAlign === 'center' && 'md:items-center',
+              desktopAlign === 'right' && 'md:items-end',
+            )}
+          >
             <AnimatePresence mode="wait">
               <motion.div
                 key={primary._id + '-txt'}
                 initial={reduced ? {} : { opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduced ? {} : { opacity: 0, y: -16 }}
-                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                 className={cn(
-                  primary.textPosition === 'center' && 'text-center',
-                  primary.textPosition === 'right' && 'text-right',
+                  desktopAlign === 'center' && 'md:text-center',
+                  desktopAlign === 'right' && 'md:text-right',
                 )}
               >
                 {primary.eyebrow && (
@@ -123,22 +139,21 @@ export default function WarmHero({ slides = [] }: { slides?: HeroSlide[] }) {
                     {primary.eyebrow}
                   </p>
                 )}
-
-                <h1 className="display mt-4 text-[clamp(2.4rem,6vw,4.8rem)] font-light leading-[1.05] drop-shadow-[0_2px_20px_rgba(0,0,0,0.5)]">
+                <h1 className="display mt-4 text-[clamp(2.2rem,6vw,4.8rem)] font-light leading-[1.05] drop-shadow-[0_2px_20px_rgba(0,0,0,0.5)]">
                   {renderHeadline(primary.headline)}
                 </h1>
-
                 {primary.tagline && (
-                  <p className="mt-6 max-w-md text-fluid-base leading-relaxed text-[color:var(--warm-text)]/90 drop-shadow-[0_1px_10px_rgba(0,0,0,0.5)]">
+                  <p className="mt-5 max-w-md text-fluid-base leading-relaxed text-[color:var(--warm-text)]/90 drop-shadow-[0_1px_10px_rgba(0,0,0,0.5)]">
                     {primary.tagline}
                   </p>
                 )}
-
-                <div className={cn(
-                  'mt-8 flex flex-wrap items-center gap-4',
-                  primary.textPosition === 'center' && 'justify-center',
-                  primary.textPosition === 'right' && 'justify-end',
-                )}>
+                <div
+                  className={cn(
+                    'mt-7 flex flex-wrap items-center justify-center gap-4',
+                    desktopAlign === 'left' && 'md:justify-start',
+                    desktopAlign === 'right' && 'md:justify-end',
+                  )}
+                >
                   <Link
                     href={primary.ctaLink}
                     className="rounded-md bg-[color:var(--warm-cream)] px-7 py-3.5 text-sm font-medium text-[color:var(--warm-charcoal)] transition-transform hover:-translate-y-0.5"
@@ -159,7 +174,6 @@ export default function WarmHero({ slides = [] }: { slides?: HeroSlide[] }) {
           </div>
         </div>
 
-        {/* controls */}
         {slides.length > 1 && (
           <>
             <button
@@ -177,7 +191,6 @@ export default function WarmHero({ slides = [] }: { slides?: HeroSlide[] }) {
               <ChevronRight className="size-5" strokeWidth={1.5} />
             </button>
 
-            {/* pagination dots — bottom centre */}
             <div className="absolute inset-x-0 bottom-6 z-20 flex justify-center gap-2">
               {slides.map((s, i) => (
                 <button

@@ -48,8 +48,10 @@ export async function getSiteSettings() {
 export interface HeroSlide {
   _id: string
   backgroundImage: any
+  mobileImage?: any
   overlayOpacity?: number
   textPosition?: 'left' | 'center' | 'right'
+  mobileTextPosition?: 'top' | 'center' | 'bottom'
   eyebrow?: string
   headline: string
   tagline?: string

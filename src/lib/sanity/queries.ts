@@ -42,7 +42,8 @@ export const SITE_SETTINGS_QUERY = groq`*[_type == "siteSettings"][0]`
 
 export const HERO_SLIDES_QUERY = groq`
   *[_type == "heroSlide"] | order(order asc) {
-    _id, backgroundImage, overlayOpacity, textPosition,
+    _id, backgroundImage, mobileImage, overlayOpacity,
+    textPosition, mobileTextPosition,
     eyebrow, headline, tagline,
     ctaText, ctaLink, secondaryLinkText, secondaryLink
   }

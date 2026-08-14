@@ -42,7 +42,24 @@ export const SITE_SETTINGS_QUERY = groq`*[_type == "siteSettings"][0]`
 
 export const HERO_SLIDES_QUERY = groq`
   *[_type == "heroSlide"] | order(order asc) {
-    _id, productImage, secondaryImage, eyebrow, headline, productName,
-    price, tagline, ctaText, ctaLink, secondaryLinkText, secondaryLink
+    _id, backgroundImage, overlayOpacity, textPosition,
+    eyebrow, headline, tagline,
+    ctaText, ctaLink, secondaryLinkText, secondaryLink
+  }
+`
+
+
+export const SEARCH_QUERY = groq`
+  *[_type == "product" && (
+    title match $q ||
+    tagline match $q ||
+    kind match $q ||
+    notes.top[] match $q ||
+    notes.heart[] match $q ||
+    notes.base[] match $q
+  )] | order(_score desc, featured desc) [0...8] {
+    _id, title, "slug": slug.current, kind, tagline,
+    variants[]{ _key, price },
+    images[0]{ ..., alt }
   }
 `

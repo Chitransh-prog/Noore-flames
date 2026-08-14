@@ -47,12 +47,11 @@ export async function getSiteSettings() {
 /** Hero slide document — matches the current heroSlide schema fields. */
 export interface HeroSlide {
   _id: string
-  productImage: any
-  secondaryImage?: any
+  backgroundImage: any
+  overlayOpacity?: number
+  textPosition?: 'left' | 'center' | 'right'
   eyebrow?: string
-  headline?: string
-  productName: string
-  price?: string
+  headline: string
   tagline?: string
   ctaText?: string
   ctaLink: string

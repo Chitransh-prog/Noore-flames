@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Cormorant_Garamond, Jost, Geist } from 'next/font/google'
+import { Cormorant_Garamond, Lora } from 'next/font/google'
 import './globals.css'
 import AnnouncementBar from '@/components/announcement-bar'
 import SiteHeader from '@/components/site-header'
@@ -7,8 +7,6 @@ import SiteFooter from '@/components/site-footer'
 import CartDrawer from '@/components/cart-drawer'
 import ScrollProvider from '@/components/scroll-provider'
 import { cn } from "@/lib/utils";
-
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
@@ -18,10 +16,11 @@ const cormorant = Cormorant_Garamond({
   display: 'swap',
 })
 
-const jost = Jost({
+const lora = Lora({
   subsets: ['latin'],
-  weight: ['300', '400', '500'],
-  variable: '--font-jost',
+  weight: ['400', '500'],
+  style: ['normal', 'italic'],
+  variable: '--font-lora',
   display: 'swap',
 })
 
@@ -44,7 +43,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={cn(cormorant.variable, jost.variable, "font-sans", geist.variable)}>
+    <html lang="en" className={`${cormorant.variable} ${lora.variable}`}>
       <body suppressHydrationWarning>
         {/* ScrollProvider mounts Lenis and the shared WebGL canvas.
             It is a Client Component, which is what makes the ssr:false

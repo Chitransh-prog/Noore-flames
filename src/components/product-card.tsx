@@ -30,7 +30,8 @@ export default function ProductCard({ product }: { product: Product }) {
             alt=""
             fill
             sizes="(max-width: 768px) 50vw, 33vw"
-            className="object-cover opacity-0 transition-opacity duration-[900ms] group-hover:opacity-100"
+            className="object-cover transition-transform duration-700 ease-out
+           group-hover:scale-110"
           />
         )}
         <WishlistButton product={product} className="absolute right-3 top-3 z-10" />

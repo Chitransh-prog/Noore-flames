@@ -156,7 +156,7 @@ export default function WarmHero({ slides = [] }: { slides?: HeroSlide[] }) {
                 >
                   <Link
                     href={primary.ctaLink}
-                    className="rounded-md bg-[color:var(--warm-cream)] px-7 py-3.5 text-sm font-medium text-[color:var(--warm-charcoal)] transition-transform hover:-translate-y-0.5"
+                    className="rounded-full bg-[color:var(--warm-cream)] px-7 py-3.5 text-sm font-medium text-[color:var(--warm-charcoal)] transition-transform hover:-translate-y-0.5"
                   >
                     {primary.ctaText ?? 'Shop Now'}
                   </Link>

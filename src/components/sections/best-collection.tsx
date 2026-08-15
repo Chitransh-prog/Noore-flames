@@ -84,7 +84,7 @@ export default function BestCollection({ products }: { products: Product[] }) {
                   transition={{ duration: 0.35 }}
                 >
                   <Link href={`/product/${p.slug}`} className="group block">
-                    <div className="relative aspect-square overflow-hidden bg-parchment">
+                    <div className="relative aspect-square overflow-hidden rounded-[var(--radius-lg)] bg-parchment">
                       {p.images?.[0] && (
                         <Image
                           src={urlFor(p.images[0]).width(600).url()}
@@ -105,7 +105,7 @@ export default function BestCollection({ products }: { products: Product[] }) {
                           })
                         }}
                         aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'}
-                        className="absolute right-3 top-3 grid size-8 place-items-center rounded-full bg-ivory/90 hover:bg-ivory"
+                        className="absolute right-3 top-3 grid size-9 place-items-center rounded-full shadow-md bg-ivory/90 hover:bg-ivory"
                       >
                         <Heart className={`size-4 ${saved ? 'fill-gold text-gold' : 'text-charcoal'}`} strokeWidth={1.5} />
                       </button>

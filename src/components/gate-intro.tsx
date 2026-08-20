@@ -1,210 +1,161 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { useEffect, useState, useCallback } from 'react'
+import Image from 'next/image'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 
-const STORAGE_KEY = 'nef-gate-seen-v1'
+const STORAGE_KEY = 'nef-gate-v2'
 
-/** Ornamental palace-gate intro. Shows once per browser, then never again. */
+type Phase = 'closed' | 'mid' | 'open' | 'bloom' | 'done'
+
+const IMAGES: Record<Exclude<Phase, 'bloom' | 'done'>, string> = {
+  closed: '/gate-closed.webp',
+  mid: '/gate-mid.webp',
+  open: '/gate-open.webp',
+}
+
+const TIMINGS: { phase: Phase; delay: number }[] = [
+  { phase: 'mid',   delay: 700  },
+  { phase: 'open',  delay: 1500 },
+  { phase: 'bloom', delay: 2400 },
+  { phase: 'done',  delay: 3200 },
+]
+
 export default function GateIntro() {
+  const [phase, setPhase] = useState<Phase>('closed')
   const [visible, setVisible] = useState(false)
-  const [phase, setPhase] = useState<'closed' | 'opening' | 'done'>('closed')
   const reduced = useReducedMotion()
+
+  const dismiss = useCallback(() => {
+    sessionStorage.setItem(STORAGE_KEY, '1')
+    document.body.style.overflow = ''
+    setVisible(false)
+  }, [])
 
   useEffect(() => {
     if (typeof window === 'undefined') return
-    if (reduced) return
     if (sessionStorage.getItem(STORAGE_KEY)) return
+    if (reduced) return
 
-    // gate the page from scrolling while it plays
     document.body.style.overflow = 'hidden'
     setVisible(true)
 
-    const openTimer = setTimeout(() => setPhase('opening'), 500)
-    const doneTimer = setTimeout(() => {
-      setPhase('done')
-      sessionStorage.setItem(STORAGE_KEY, '1')
-      document.body.style.overflow = ''
-      // unmount after fade completes
-      setTimeout(() => setVisible(false), 600)
-    }, 2400)
+    const timers = TIMINGS.map(({ phase, delay }) =>
+      setTimeout(() => {
+        setPhase(phase)
+        if (phase === 'done') {
+          sessionStorage.setItem(STORAGE_KEY, '1')
+          document.body.style.overflow = ''
+          setTimeout(() => setVisible(false), 100)
+        }
+      }, delay),
+    )
 
     return () => {
-      clearTimeout(openTimer)
-      clearTimeout(doneTimer)
+      timers.forEach(clearTimeout)
       document.body.style.overflow = ''
     }
   }, [reduced])
 
-  function skip() {
-    sessionStorage.setItem(STORAGE_KEY, '1')
-    document.body.style.overflow = ''
-    setVisible(false)
-  }
-
   if (!visible) return null
 
+  const bgPhase = (phase === 'bloom' || phase === 'done') ? 'open' : phase
+
   return (
-    <motion.div
-      className="fixed inset-0 z-[200] flex overflow-hidden"
-      initial={{ opacity: 1 }}
-      animate={phase === 'done' ? { opacity: 0 } : { opacity: 1 }}
-      transition={{ duration: 0.5, ease: 'easeInOut' }}
-      onAnimationComplete={() => phase === 'done' && setVisible(false)}
-      aria-hidden="true"
-    >
-      {/* skip */}
-      <button
-        onClick={skip}
-        className="absolute right-6 top-6 z-10 rounded-full border border-ivory/25 bg-charcoal/40 px-4 py-2 text-xs uppercase tracking-[0.24em] text-ivory backdrop-blur-sm transition-colors hover:border-ivory/60"
-      >
-        Enter
-      </button>
-
-      {/* LEFT panel — pivots on the left edge, swings outward */}
+    <AnimatePresence>
       <motion.div
-        initial={{ rotateY: 0 }}
-        animate={phase === 'opening' ? { rotateY: -95 } : { rotateY: 0 }}
-        transition={{
-          duration: 1.6,
-          ease: [0.7, 0, 0.3, 1], // heavy start, decisive finish — like a real gate
-        }}
-        style={{ transformOrigin: 'left center', transformStyle: 'preserve-3d' }}
-        className="relative flex h-full w-1/2 items-center justify-end bg-charcoal"
+        key="gate-overlay"
+        className="fixed inset-0 z-[200] overflow-hidden bg-charcoal"
+        initial={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.6, ease: 'easeInOut' }}
       >
-        <GateHalf side="left" />
-      </motion.div>
-
-      {/* RIGHT panel */}
-      <motion.div
-        initial={{ rotateY: 0 }}
-        animate={phase === 'opening' ? { rotateY: 95 } : { rotateY: 0 }}
-        transition={{ duration: 1.6, ease: [0.7, 0, 0.3, 1] }}
-        style={{ transformOrigin: 'right center', transformStyle: 'preserve-3d' }}
-        className="relative flex h-full w-1/2 items-center justify-start bg-charcoal"
-      >
-        <GateHalf side="right" />
-      </motion.div>
-    </motion.div>
-  )
-}
-
-/** One half of the ornamental gate — SVG so it stays crisp at any width. */
-function GateHalf({ side }: { side: 'left' | 'right' }) {
-  const flip = side === 'right' ? -1 : 1
-  return (
-    <svg
-      viewBox="0 0 400 900"
-      preserveAspectRatio="xMidYMid slice"
-      className="h-full w-full"
-      fill="none"
-    >
-      <defs>
-        <linearGradient id={`grad-${side}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#1a1310" />
-          <stop offset="50%" stopColor="#2a1e18" />
-          <stop offset="100%" stopColor="#1a1310" />
-        </linearGradient>
-        <pattern id={`bg-${side}`} width="60" height="60" patternUnits="userSpaceOnUse">
-          <rect width="60" height="60" fill={`url(#grad-${side})`} />
-          {/* subtle damask */}
-          <path d="M30 0 L60 30 L30 60 L0 30 Z" stroke="rgba(201,162,39,0.06)" strokeWidth="0.5" fill="none" />
-        </pattern>
-      </defs>
-
-      {/* panel body */}
-      <rect width="400" height="900" fill={`url(#bg-${side})`} />
-
-      {/* thick border on the meeting edge — makes the split line feel solid */}
-      <rect
-        x={side === 'left' ? 395 : 0}
-        y="0"
-        width="5"
-        height="900"
-        fill="#C9A227"
-        opacity="0.5"
-      />
-
-      {/* ornamental frame — inset from all edges */}
-      <g transform={`translate(${side === 'right' ? 400 : 0} 0) scale(${flip} 1)`}>
-        {/* Outer double frame */}
-        <rect x="30" y="40" width="370" height="820" stroke="#C9A227" strokeWidth="1.2" opacity="0.7" fill="none" />
-        <rect x="42" y="52" width="358" height="808" stroke="#C9A227" strokeWidth="0.5" opacity="0.4" fill="none" />
-
-        {/* Arched top ornament — the palace touch */}
-        <path
-          d="M60 200 Q 200 100 340 200 L340 240 Q 200 140 60 240 Z"
-          fill="none"
-          stroke="#C9A227"
-          strokeWidth="1"
-          opacity="0.5"
-        />
-
-        {/* Central medallion — near the meeting edge */}
-        <g transform="translate(340 450)">
-          <circle r="50" stroke="#C9A227" strokeWidth="1" opacity="0.7" fill="none" />
-          <circle r="40" stroke="#C9A227" strokeWidth="0.5" opacity="0.5" fill="none" />
-          <circle r="4" fill="#C9A227" opacity="0.9" />
-          {/* petals */}
-          {[0, 60, 120, 180, 240, 300].map((deg) => (
-            <path
-              key={deg}
-              d="M0 -35 Q 8 -20 0 -8 Q -8 -20 0 -35 Z"
-              transform={`rotate(${deg})`}
-              fill="#C9A227"
-              opacity="0.35"
+        {/* Image layers — crossfade between phases */}
+        {(['closed', 'mid', 'open'] as const).map((p) => (
+          <motion.div
+            key={p}
+            className="absolute inset-0"
+            initial={{ opacity: p === 'closed' ? 1 : 0 }}
+            animate={{
+              opacity:
+                p === 'closed' ? (phase === 'closed' ? 1 : 0) :
+                p === 'mid'    ? (phase === 'mid'    ? 1 : 0) :
+                                  (['open', 'bloom'].includes(phase) ? 1 : 0),
+            }}
+            transition={{ duration: 0.9, ease: 'easeInOut' }}
+          >
+            <Image
+              src={IMAGES[p]}
+              alt=""
+              fill
+              priority={p === 'closed'}
+              sizes="100vw"
+              className="object-cover object-center"
             />
-          ))}
-        </g>
-
-        {/* Corner flourishes */}
-        {[
-          { x: 55, y: 65 },
-          { x: 55, y: 835 },
-          { x: 345, y: 65 },
-          { x: 345, y: 835 },
-        ].map((pos, i) => (
-          <g key={i} transform={`translate(${pos.x} ${pos.y})`}>
-            <path
-              d="M0 0 L 30 0 M 0 0 L 0 30 M 0 0 Q 15 5 22 20"
-              stroke="#C9A227"
-              strokeWidth="1"
-              opacity="0.6"
-              fill="none"
-            />
-          </g>
+          </motion.div>
         ))}
 
-        {/* Vertical vine — decorative */}
-        <path
-          d="M340 260 Q 320 350 340 440 Q 360 550 340 640 Q 320 730 340 810"
-          stroke="#C9A227"
-          strokeWidth="0.8"
-          opacity="0.35"
-          fill="none"
+        {/* Slow forward push — Ken-Burns-style scale increase across all phases */}
+        <motion.div
+          className="absolute inset-0"
+          animate={{ scale: phase === 'closed' ? 1 : phase === 'mid' ? 1.06 : phase === 'open' ? 1.14 : 1.22 }}
+          transition={{ duration: 2.6, ease: [0.2, 0, 0.2, 1] }}
+          style={{ transformOrigin: 'center center' }}
         />
 
-        {/* Handle/knob on the meeting edge */}
-        <circle cx="360" cy="500" r="8" fill="#C9A227" opacity="0.9" />
-        <circle cx="360" cy="500" r="5" fill="#1a1310" />
-      </g>
+        {/* Dark vignette */}
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_65%_60%_at_center,transparent_0%,rgba(10,8,6,0.55)_100%)]" />
 
-      {/* Wordmark half — the "NOOR·E·" side sits on the left panel, "FLAMES" on the right.
-          Cropped so together they read as one line when the gate is closed. */}
-      <g transform={`translate(${side === 'left' ? 260 : 140} 450)`}>
-        <text
-          x="0"
-          y="0"
-          fill="#F0DFCC"
-          fontFamily="Cormorant Garamond, serif"
-          fontSize="34"
-          fontWeight="300"
-          letterSpacing="8"
-          textAnchor={side === 'left' ? 'end' : 'start'}
+        {/* Courtyard bloom — white light expands from centre as gate opens */}
+        <AnimatePresence>
+          {(phase === 'bloom' || phase === 'done') && (
+            <motion.div
+              className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(240,223,204,0.95)_0%,rgba(201,162,39,0.3)_40%,transparent_70%)]"
+              initial={{ opacity: 0, scale: 0.3 }}
+              animate={{ opacity: 1, scale: 2.5 }}
+              transition={{ duration: 0.9, ease: [0.2, 0, 0, 1] }}
+            />
+          )}
+        </AnimatePresence>
+
+        {/* Wordmark — fades in on closed, fades out on bloom */}
+        <motion.div
+          className="absolute inset-x-0 bottom-0 flex flex-col items-center pb-[12vh]"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{
+            opacity: phase === 'closed' ? 1 : phase === 'bloom' || phase === 'done' ? 0 : 0.7,
+            y: phase === 'closed' ? 0 : -8,
+          }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         >
-          {side === 'left' ? 'NOOR·E·' : 'FLAMES'}
-        </text>
-      </g>
-    </svg>
+          <p className="display text-[clamp(1.4rem,5vw,3rem)] font-light tracking-[0.28em] text-ivory drop-shadow-[0_2px_16px_rgba(0,0,0,0.7)]">
+            NOOR<span className="text-gold">·</span>E<span className="text-gold">·</span>FLAMES
+          </p>
+          <p className="mt-2 text-[clamp(0.55rem,1.4vw,0.75rem)] tracking-[0.38em] uppercase text-ivory/70">
+            Where Fragrance Meets Flames
+          </p>
+        </motion.div>
+
+        {/* Scroll / enter cue */}
+        <motion.div
+          className="absolute inset-x-0 top-[10vh] flex justify-center"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: phase === 'closed' ? 1 : 0 }}
+          transition={{ delay: 0.3, duration: 0.6 }}
+        >
+          <p className="text-[clamp(0.5rem,1.1vw,0.65rem)] tracking-[0.36em] uppercase text-ivory/55">
+            Est. New Delhi
+          </p>
+        </motion.div>
+
+        {/* Skip */}
+        <button
+          onClick={dismiss}
+          className="absolute right-5 top-5 z-10 rounded-full border border-ivory/25 bg-charcoal/40 px-4 py-2 text-[11px] tracking-[0.22em] uppercase text-ivory/80 backdrop-blur-sm transition-colors hover:border-ivory/60 hover:text-ivory"
+        >
+          Enter
+        </button>
+      </motion.div>
+    </AnimatePresence>
   )
 }

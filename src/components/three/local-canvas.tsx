@@ -2,11 +2,12 @@
 
 import { useRef, useState, useEffect, Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { Environment, ContactShadows, PerspectiveCamera, AdaptiveDpr } from '@react-three/drei'
+import { Environment, ContactShadows, PerspectiveCamera, AdaptiveDpr, AdaptiveEvents } from '@react-three/drei'
 import { useDeviceTier } from '@/lib/hooks/use-device-tier'
 
-/** One canvas per section. Mounts only when close to the viewport and
- *  unmounts far away — so scrolling past a scene costs zero GPU. */
+/** One canvas per section. Mounts once it's within 800px of the viewport
+ *  and stays mounted (unmounting a decoded texture just to re-decode it
+ *  on scroll-back costs more than the memory it saves). */
 export default function LocalCanvas({
   children,
   className = '',
@@ -30,8 +31,8 @@ export default function LocalCanvas({
     const el = host.current
     if (!el || typeof IntersectionObserver === 'undefined') { setNear(true); return }
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) setNear(true) // once mounted, keep mounted for that page load
-    }, { rootMargin: '800px 0px' })          // start loading well before it enters view
+      if (e.isIntersecting) { setNear(true); io.disconnect() }
+    }, { rootMargin: '800px 0px' })
     io.observe(el)
     return () => io.disconnect()
   }, [])
@@ -40,7 +41,7 @@ export default function LocalCanvas({
     <div ref={host} className={className}>
       {near ? (
         <Canvas
-          dpr={tier === 'high' ? [1, 1.5] : [1, 1]} /* lower cap = faster first paint */
+          dpr={tier === 'high' ? [1, 1.5] : [1, 1]}
           gl={{
             antialias: tier === 'high',
             alpha: transparent,
@@ -49,17 +50,20 @@ export default function LocalCanvas({
             depth: true,
           }}
           performance={{ min: 0.5 }}
-          frameloop="always" /* renders only when scene changes — huge idle cost saving */
           style={{ width: '100%', height: '100%' }}
         >
           <PerspectiveCamera makeDefault position={[0, 0.2, cameraZ]} fov={38} />
           <ambientLight intensity={0.55} />
           <spotLight position={[4, 6, 4]} angle={0.32} penumbra={1} intensity={2} />
           <directionalLight position={[-4, 2, -3]} intensity={0.7} color="#E3C767" />
+
           <Suspense fallback={null}>
             {children}
+            {/* 64px env is enough for a shiny material — the difference from
+                256px is invisible at typical viewport sizes and 4x faster to decode. */}
             <Environment preset={preset} resolution={tier === 'high' ? 128 : 64} />
           </Suspense>
+
           {shadows && (
             <ContactShadows
               position={[0, -1.4, 0]}
@@ -67,10 +71,11 @@ export default function LocalCanvas({
               scale={9}
               blur={2.4}
               far={3}
-              frames={1} /* bake shadows once, not every frame */
+              frames={1}   /* single bake, no per-frame recompute */
             />
           )}
           <AdaptiveDpr pixelated />
+          <AdaptiveEvents />
         </Canvas>
       ) : (
         <div className="grid h-full w-full place-items-center">

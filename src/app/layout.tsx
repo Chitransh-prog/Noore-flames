@@ -6,6 +6,7 @@ import SiteHeader from '@/components/site-header'
 import SiteFooter from '@/components/site-footer'
 import CartDrawer from '@/components/cart-drawer'
 import ScrollProvider from '@/components/scroll-provider'
+import GateIntro from '@/components/gate-intro'
 import { cn } from "@/lib/utils";
 
 const cormorant = Cormorant_Garamond({
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* ScrollProvider mounts Lenis and the shared WebGL canvas.
             It is a Client Component, which is what makes the ssr:false
             dynamic import of CanvasRoot legal. */}
+        <GateIntro />
         <ScrollProvider>
           <AnnouncementBar />
           <SiteHeader />

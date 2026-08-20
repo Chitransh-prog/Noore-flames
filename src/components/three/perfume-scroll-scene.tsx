@@ -82,8 +82,8 @@ export default function PerfumeScrollScene({ progress, accent = '#C9A227', tier,
               attenuationDistance={1.4}
               attenuationColor={accent}
               color="#ffffff"
-              samples={6}
-              resolution={512}
+              samples={4}
+              resolution={256}
             />
           ) : (
             <meshPhysicalMaterial

@@ -9,6 +9,7 @@ import { useWishlist } from '@/lib/wishlist-store'
 import MobileNav from '@/components/mobile-nav'
 import SearchOverlay from '@/components/search-overlay'
 import { cn } from '@/lib/utils'
+import NavTilt from '@/components/nav-tilt'
 
 const NAV = [
   { href: '/collections/all', label: 'Shop' },
@@ -27,7 +28,8 @@ export default function SiteHeader() {
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-[38px] z-50 px-4 pt-3 sm:px-6 sm:pt-5">
-      <div className="pointer-events-auto mx-auto flex max-w-6xl items-center rounded-[40px] glass">
+      <NavTilt>
+        <div className="pointer-events-auto mx-auto flex max-w-6xl items-center rounded-[40px] glass-3d">
         {/* < lg — hamburger · centred logo · actions */}
         <div className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-2 py-2 pl-2 pr-2 sm:pl-3 sm:pr-3 lg:hidden">
           <MobileNav />
@@ -125,6 +127,7 @@ export default function SiteHeader() {
           </div>
         </div>
       </div>
+      </NavTilt>
     </header>
   )
 }

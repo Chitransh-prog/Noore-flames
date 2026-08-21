@@ -64,3 +64,30 @@ export interface HeroSlide {
 export async function getHeroSlides(): Promise<HeroSlide[]> {
   return sanityClient.fetch(HERO_SLIDES_QUERY, {}, { next: { revalidate: 300, tags: ['heroSlide'] } })
 }
+
+export interface HomePageData {
+  gateVideoUrl?: string
+  gateWordmark?: string
+  gateTagline?: string
+  gateMidText?: string
+  gateEndText?: string
+  introEyebrow?: string
+  introHeadline?: string
+  introBody?: string
+  storyHeadline?: string
+  storyBody?: any[]
+  storyClosingLine?: string
+  ctaHeadline?: string
+  ctaBody?: string
+  brandName?: string
+  email?: string
+  phone?: string
+  address?: string
+  instagram?: string
+  freeShippingAbove?: number
+}
+
+export async function getHomePage(): Promise<HomePageData | null> {
+  const { HOME_PAGE_QUERY } = await import('@/lib/sanity/queries')
+  return sanityClient.fetch(HOME_PAGE_QUERY, {}, { next: { revalidate: 120, tags: ['homePage'] } })
+}

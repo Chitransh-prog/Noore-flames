@@ -2,7 +2,8 @@ import Reveal from '@/components/reveal'
 
 export default function BrandStory() {
   return (
-    <section className="grain relative overflow-hidden bg-parchment py-28">
+    <section className="relative overflow-hidden bg-parchment py-28">
+        <div className="pointer-events-none absolute inset-0 opacity-[0.03] [background:repeating-conic-gradient(rgba(196,168,130,0.3)_0%_25%,transparent_0%_50%)_0_0/60px_60px]" />
       <div className="mx-auto max-w-3xl px-6 text-center">
         <Reveal>
           <p className="eyebrow">Our Story</p>

@@ -64,3 +64,15 @@ export const SEARCH_QUERY = groq`
     images[0]{ ..., alt }
   }
 `
+
+
+export const HOME_PAGE_QUERY = groq`
+  *[_type == "homePage"][0] {
+    "gateVideoUrl": gateVideo.asset->url,
+    gateWordmark, gateTagline, gateMidText, gateEndText,
+    introEyebrow, introHeadline, introBody,
+    storyHeadline, storyBody, storyClosingLine,
+    ctaHeadline, ctaBody,
+    brandName, email, phone, address, instagram, freeShippingAbove
+  }
+`

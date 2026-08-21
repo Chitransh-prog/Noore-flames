@@ -1,27 +1,24 @@
 import type { Metadata } from 'next'
-import { Cormorant_Garamond, Lora } from 'next/font/google'
+import { Playfair_Display, Inter } from 'next/font/google'
 import './globals.css'
-import AnnouncementBar from '@/components/announcement-bar'
 import SiteHeader from '@/components/site-header'
 import SiteFooter from '@/components/site-footer'
 import CartDrawer from '@/components/cart-drawer'
+import AnnouncementBar from '@/components/announcement-bar'
 import ScrollProvider from '@/components/scroll-provider'
-import GateIntro from '@/components/gate-intro'
-import { cn } from "@/lib/utils";
 
-const cormorant = Cormorant_Garamond({
+const playfair = Playfair_Display({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
+  weight: ['400', '500', '600', '700'],
   style: ['normal', 'italic'],
-  variable: '--font-cormorant',
+  variable: '--font-playfair',
   display: 'swap',
 })
 
-const lora = Lora({
+const inter = Inter({
   subsets: ['latin'],
-  weight: ['400', '500'],
-  style: ['normal', 'italic'],
-  variable: '--font-lora',
+  weight: ['300', '400', '500', '600'],
+  variable: '--font-inter',
   display: 'swap',
 })
 
@@ -33,23 +30,13 @@ export const metadata: Metadata = {
   },
   description:
     'Luxury perfumes, traditional attars and handcrafted scented candles, made with natural ingredients and premium essential oils.',
-  openGraph: {
-    type: 'website',
-    siteName: 'NOOR-E-FLAMES',
-    title: 'NOOR-E-FLAMES — Where Fragrance Meets Flames',
-    description:
-      'Luxury perfumes, traditional attars and handcrafted scented candles from New Delhi.',
-  },
+  openGraph: { type: 'website', siteName: 'NOOR-E-FLAMES' },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${lora.variable}`}>
-      <body suppressHydrationWarning>
-        {/* ScrollProvider mounts Lenis and the shared WebGL canvas.
-            It is a Client Component, which is what makes the ssr:false
-            dynamic import of CanvasRoot legal. */}
-        <GateIntro />
+    <html lang="en" className={`${playfair.variable} ${inter.variable}`} suppressHydrationWarning>
+      <body>
         <ScrollProvider>
           <AnnouncementBar />
           <SiteHeader />

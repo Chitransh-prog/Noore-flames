@@ -23,9 +23,9 @@ export default function WarmAssurances() {
     <section className="mx-auto max-w-7xl px-6 py-10">
       <div className="grid gap-4 sm:grid-cols-3">
         {ITEMS.map(({ Icon, title, body }) => (
-          <div key={title} className="flex gap-4 bg-gold/12 px-6 py-5">
+          <div key={title} className="flex gap-4 bg-sandstone/12 px-6 py-5">
             <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ivory">
-              <Icon className="size-5 text-gold-deep" strokeWidth={1.5} />
+              <Icon className="size-5 text-teak" strokeWidth={1.5} />
             </span>
             <div>
               <p className="text-sm font-medium text-charcoal">{title}</p>

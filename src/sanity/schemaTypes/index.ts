@@ -1,7 +1,7 @@
 import { product } from './product'
 import { collection } from './collection'
 import { order } from './order'
-import { siteSettings } from './siteSettings'
+import { homePage } from './homePage'
 import { heroSlide } from './heroSlide'
 
-export const schemaTypes = [product, collection, order, siteSettings, heroSlide]
+export const schemaTypes = [product, collection, order, homePage, heroSlide]

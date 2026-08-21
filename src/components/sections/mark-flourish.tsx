@@ -6,7 +6,7 @@ export default function MarkFlourish() {
       <Reveal className="mx-auto max-w-7xl text-center">
         <p className="eyebrow">Est. New Delhi</p>
         <p
-          className="display mt-6 whitespace-nowrap text-[clamp(3.5rem,14vw,11rem)] font-light leading-none tracking-[0.08em]"
+          className="display mt-6 whitespace-nowrap text-[clamp(3.5rem,14vw,11rem)] font-normal leading-none tracking-[0.08em]"
           aria-hidden="true"
         >
           Noor-e-Flames

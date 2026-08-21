@@ -30,8 +30,8 @@ export default function BrandPillars() {
       <div className="mt-16 grid gap-12 md:grid-cols-3 md:gap-8">
         {PILLARS.map((p, i) => (
           <Reveal key={p.n} delay={i * 0.1}>
-            <div className="border-t border-gold/25 pt-6">
-              <span className="display text-fluid-xl text-gold">{p.n}</span>
+            <div className="border-t border-sandstone/30 pt-6">
+              <span className="display text-fluid-xl text-gold-deep">{p.n}</span>
               <h3 className="display mt-3 text-fluid-lg">{p.title}</h3>
               <p className="mt-3 leading-relaxed text-smoke">{p.body}</p>
             </div>

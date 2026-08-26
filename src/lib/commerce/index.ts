@@ -16,24 +16,51 @@ import {
 } from '@/lib/sanity/queries'
 import type { Product } from './types'
 
+import { MOCK_PRODUCTS } from './mock-products'
+
 export async function getAllProducts(): Promise<Product[]> {
-  return sanityClient.fetch(ALL_PRODUCTS_QUERY, {}, { next: { revalidate: 60, tags: ['product'] } })
+  try {
+    const res = await sanityClient.fetch(ALL_PRODUCTS_QUERY, {}, { next: { revalidate: 60, tags: ['product'] } })
+    return res && res.length > 0 ? res : MOCK_PRODUCTS
+  } catch {
+    return MOCK_PRODUCTS
+  }
 }
 
 export async function getFeaturedProducts(): Promise<Product[]> {
-  return sanityClient.fetch(FEATURED_PRODUCTS_QUERY, {}, { next: { revalidate: 60, tags: ['product'] } })
+  try {
+    const res = await sanityClient.fetch(FEATURED_PRODUCTS_QUERY, {}, { next: { revalidate: 60, tags: ['product'] } })
+    return res && res.length > 0 ? res : MOCK_PRODUCTS.filter((p) => p.featured)
+  } catch {
+    return MOCK_PRODUCTS.filter((p) => p.featured)
+  }
 }
 
 export async function getProduct(slug: string): Promise<Product | null> {
-  return sanityClient.fetch(PRODUCT_BY_SLUG_QUERY, { slug }, { next: { revalidate: 60, tags: ['product'] } })
+  try {
+    const res = await sanityClient.fetch(PRODUCT_BY_SLUG_QUERY, { slug }, { next: { revalidate: 60, tags: ['product'] } })
+    return res || MOCK_PRODUCTS.find((p) => p.slug === slug) || null
+  } catch {
+    return MOCK_PRODUCTS.find((p) => p.slug === slug) || null
+  }
 }
 
 export async function getProductSlugs(): Promise<string[]> {
-  return sanityClient.fetch(PRODUCT_SLUGS_QUERY)
+  try {
+    const res = await sanityClient.fetch(PRODUCT_SLUGS_QUERY)
+    return res && res.length > 0 ? res : MOCK_PRODUCTS.map((p) => p.slug)
+  } catch {
+    return MOCK_PRODUCTS.map((p) => p.slug)
+  }
 }
 
 export async function getProductsByKind(kind: string): Promise<Product[]> {
-  return sanityClient.fetch(PRODUCTS_BY_KIND_QUERY, { kind }, { next: { revalidate: 60, tags: ['product'] } })
+  try {
+    const res = await sanityClient.fetch(PRODUCTS_BY_KIND_QUERY, { kind }, { next: { revalidate: 60, tags: ['product'] } })
+    return res && res.length > 0 ? res : MOCK_PRODUCTS.filter((p) => p.kind === kind)
+  } catch {
+    return MOCK_PRODUCTS.filter((p) => p.kind === kind)
+  }
 }
 
 export async function getCollection(slug: string) {

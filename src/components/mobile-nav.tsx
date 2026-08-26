@@ -7,17 +7,14 @@ import { Menu, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
 
 const NAV = [
-  { href: '/collections/perfumes', label: 'Perfumes' },
-  { href: '/collections/attars', label: 'Attars' },
-  { href: '/collections/candles', label: 'Candles' },
-  { href: '/collections/for-her', label: 'For Her' },
-  { href: '/collections/all', label: 'Everything' },
-]
-
-const SECONDARY = [
-  { href: '/about', label: 'Our Story' },
-  { href: '/wishlist', label: 'Wishlist' },
-  { href: '/policies/shipping', label: 'Shipping & Returns' },
+  { href: '/', label: 'Home' },
+  { href: '/shop', label: 'Shop' },
+  { href: '/shop?category=perfumes', label: 'Perfumes' },
+  { href: '/shop?category=attars', label: 'Attars' },
+  { href: '/shop?category=candles', label: 'Candles' },
+  { href: '/about', label: 'About' },
+  { href: '/journal', label: 'Journal' },
+  { href: '/contact', label: 'Contact' },
 ]
 
 export default function MobileNav() {

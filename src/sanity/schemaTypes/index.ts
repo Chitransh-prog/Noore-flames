@@ -1,7 +1,16 @@
+import { type SchemaTypeDefinition } from 'sanity'
 import { product } from './product'
 import { collection } from './collection'
+import { journalPost } from './journalPost'
 import { order } from './order'
 import { homePage } from './homePage'
-import { heroSlide } from './heroSlide'
+import { siteSettings } from './siteSettings'
 
-export const schemaTypes = [product, collection, order, homePage, heroSlide]
+export const schemaTypes: SchemaTypeDefinition[] = [
+  product,
+  collection,
+  journalPost,
+  order,
+  homePage,
+  siteSettings,
+]

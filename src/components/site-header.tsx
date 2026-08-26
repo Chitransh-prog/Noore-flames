@@ -12,10 +12,11 @@ import { cn } from '@/lib/utils'
 import NavTilt from '@/components/nav-tilt'
 
 const NAV = [
-  { href: '/collections/all', label: 'Shop' },
-  { href: '/collections/perfumes', label: 'Perfumes' },
-  { href: '/collections/candles', label: 'Candles' },
-  { href: '/about', label: 'About' },
+  { href: '/', label: 'Home' },
+  { href: '/shop', label: 'Shop' },
+  { href: '/about', label: 'About Us' },
+  { href: '/journal', label: 'Journal' },
+  { href: '/contact', label: 'Contact' },
 ]
 
 export default function SiteHeader() {

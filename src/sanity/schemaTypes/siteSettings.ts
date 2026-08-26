@@ -2,18 +2,47 @@ import { defineField, defineType } from 'sanity'
 
 export const siteSettings = defineType({
   name: 'siteSettings',
-  title: 'Site Settings',
+  title: 'Site Global Settings',
   type: 'document',
   fields: [
-    defineField({ name: 'brandName', type: 'string', initialValue: 'NOOR-E-FLAMES' }),
-    defineField({ name: 'tagline', type: 'string', initialValue: 'Where Fragrance Meets Flames' }),
-    defineField({ name: 'heroHeadline', type: 'string' }),
-    defineField({ name: 'heroSub', type: 'text', rows: 2 }),
-    defineField({ name: 'aboutBody', type: 'array', of: [{ type: 'block' }] }),
-    defineField({ name: 'email', type: 'string' }),
-    defineField({ name: 'phone', type: 'string' }),
-    defineField({ name: 'address', type: 'text', rows: 3 }),
-    defineField({ name: 'instagram', type: 'url' }),
-    defineField({ name: 'freeShippingAbove', type: 'number', initialValue: 999 }),
+    defineField({
+      name: 'siteTitle',
+      title: 'Brand Name',
+      type: 'string',
+      initialValue: 'NOOR-E-FLAMES',
+    }),
+    defineField({
+      name: 'siteTagline',
+      title: 'Brand Tagline',
+      type: 'string',
+      initialValue: 'Where Fragrance Meets Flames',
+    }),
+    defineField({
+      name: 'announcementBar',
+      title: 'Top Announcement Text',
+      type: 'string',
+      initialValue: 'Free express shipping across India on orders above ₹999',
+    }),
+    defineField({
+      name: 'contactEmail',
+      title: 'Support Email',
+      type: 'string',
+      initialValue: 'Nooreflames@gmail.com',
+    }),
+    defineField({
+      name: 'contactPhone',
+      title: 'WhatsApp / Support Phone',
+      type: 'string',
+      initialValue: '+919876543210',
+    }),
+    defineField({
+      name: 'studioAddress',
+      title: 'Atelier Address',
+      type: 'string',
+      initialValue: 'Najafgarh, New Delhi 110043, India',
+    }),
   ],
+  preview: {
+    prepare: () => ({ title: 'Site Global Settings' }),
+  },
 })

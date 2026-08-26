@@ -1,53 +1,77 @@
 import Link from 'next/link'
-import Newsletter from '@/components/sections/newsletter'
+import Image from 'next/image'
 
 export default function SiteFooter() {
   return (
-    <div className="px-4 pb-6 sm:px-6">
-      <footer className="relative mx-auto max-w-7xl overflow-hidden rounded-[var(--radius-xl)] bg-teak px-6 py-16 text-ivory sm:px-12 sm:py-20">
-        {/* subtle sandstone texture overlay */}
-        <div className="pointer-events-none absolute inset-0 opacity-[0.04] [background:repeating-conic-gradient(rgba(196,168,130,0.3)_0%_25%,transparent_0%_50%)_0_0/60px_60px]" />
-
-        <div className="relative grid gap-12 md:grid-cols-5">
-          <div className="md:col-span-2">
-            <p className="display text-3xl tracking-[0.16em]">
-              NOOR<span className="text-gold-light">·</span>E<span className="text-gold-light">·</span>FLAMES
+    <footer className="relative bg-[#181716] pt-20 pb-12 text-[#F7F4EE]">
+      <div className="mx-auto max-w-7xl px-6">
+        <div className="grid gap-12 lg:grid-cols-5 lg:gap-8">
+          {/* Brand Col */}
+          <div className="lg:col-span-2">
+            <Link href="/" className="inline-flex items-center gap-3">
+              <Image src="/Logo.png" alt="NOOR-E-FLAMES Logo" width={140} height={40} className="h-8 w-auto invert brightness-200" />
+              <span className="display text-2xl font-light tracking-[0.2em]">
+                NOOR<span className="text-[#D4AA50]">·</span>E<span className="text-[#D4AA50]">·</span>FLAMES
+              </span>
+            </Link>
+            <p className="mt-4 max-w-sm text-sm font-light leading-relaxed text-[#F7F4EE]/65">
+              WHERE FRAGRANCE MEETS FLAMES. Artisanal luxury perfumes, traditional non-alcoholic attars, and handcrafted soy wax candles poured with intention in New Delhi.
             </p>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-ivory/55">
-              Where Fragrance Meets Flames. Luxury inspired by nature, crafted with passion,
-              remembered through fragrance.
-            </p>
-            <div className="mt-6 h-px w-32 bg-gradient-to-r from-gold-light/50 to-transparent" />
+            <div className="rule-gold mt-6 w-32" />
           </div>
 
+          {/* Col 1: Shop */}
           <div>
-            <p className="eyebrow !text-gold-light">Shop</p>
-            <ul className="mt-4 space-y-2.5 text-sm text-ivory/65">
-              <li><Link href="/collections/perfumes" className="transition-colors hover:text-gold-light">Perfumes</Link></li>
-              <li><Link href="/collections/attars" className="transition-colors hover:text-gold-light">Attars</Link></li>
-              <li><Link href="/collections/candles" className="transition-colors hover:text-gold-light">Candles</Link></li>
-              <li><Link href="/collections/for-her" className="transition-colors hover:text-gold-light">For Her</Link></li>
+            <p className="eyebrow !text-[#C8AE7A]">COLLECTIONS</p>
+            <ul className="mt-4 space-y-3 text-sm font-light text-[#F7F4EE]/75">
+              <li><Link href="/shop" className="hover:text-[#D4AA50] transition-colors">All Products</Link></li>
+              <li><Link href="/shop?category=perfumes" className="hover:text-[#D4AA50] transition-colors">Fine Perfumes</Link></li>
+              <li><Link href="/shop?category=attars" className="hover:text-[#D4AA50] transition-colors">Traditional Attars</Link></li>
+              <li><Link href="/shop?category=candles" className="hover:text-[#D4AA50] transition-colors">Handpoured Candles</Link></li>
             </ul>
           </div>
 
+          {/* Col 2: Navigation */}
           <div>
-            <Newsletter />
-          </div>
-
-          <div>
-            <p className="eyebrow !text-gold-light">Contact</p>
-            <ul className="mt-4 space-y-2.5 text-sm text-ivory/65">
-              <li>Nooreflames@gmail.com</li>
-              <li>Najafgarh, New Delhi 110043</li>
-              <li><Link href="/policies/shipping" className="transition-colors hover:text-gold-light">Shipping &amp; Returns</Link></li>
+            <p className="eyebrow !text-[#C8AE7A]">EXPLORE</p>
+            <ul className="mt-4 space-y-3 text-sm font-light text-[#F7F4EE]/75">
+              <li><Link href="/about" className="hover:text-[#D4AA50] transition-colors">About Our Atelier</Link></li>
+              <li><Link href="/journal" className="hover:text-[#D4AA50] transition-colors">The Journal</Link></li>
+              <li><Link href="/contact" className="hover:text-[#D4AA50] transition-colors">Contact Us</Link></li>
+              <li><Link href="/wishlist" className="hover:text-[#D4AA50] transition-colors">Your Wishlist</Link></li>
             </ul>
           </div>
+
+          {/* Col 3: Contact */}
+          <div>
+            <p className="eyebrow !text-[#C8AE7A]">ATELIER STUDIO</p>
+            <div className="mt-4 space-y-2 text-sm font-light text-[#F7F4EE]/75">
+              <p>Najafgarh, New Delhi 110043</p>
+              <p>Email: Nooreflames@gmail.com</p>
+              <p>WhatsApp Support Available</p>
+              <div className="mt-4">
+                <a
+                  href="https://wa.me/919876543210?text=Hello%20NOOR-E-FLAMES%20Atelier"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#C8AE7A]/40 px-4 py-2 text-xs font-medium tracking-[0.15em] text-[#D4AA50] uppercase hover:bg-[#C8AE7A] hover:text-[#181716] transition-all"
+                >
+                  CHAT ON WHATSAPP
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className="relative mt-16 border-t border-ivory/10 pt-6 text-xs text-ivory/35">
-          © {new Date().getFullYear()} Noor-e-Flames. All rights reserved.
+        <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-[#F7F4EE]/10 pt-8 text-xs font-light text-[#F7F4EE]/45 sm:flex-row">
+          <p>© {new Date().getFullYear()} NOOR-E-FLAMES. All rights reserved.</p>
+          <div className="flex items-center gap-6">
+            <Link href="/policies/shipping" className="hover:text-[#D4AA50]">Shipping & Returns</Link>
+            <Link href="/policies/privacy" className="hover:text-[#D4AA50]">Privacy Policy</Link>
+            <Link href="/policies/terms" className="hover:text-[#D4AA50]">Terms of Service</Link>
+          </div>
         </div>
-      </footer>
-    </div>
+      </div>
+    </footer>
   )
 }

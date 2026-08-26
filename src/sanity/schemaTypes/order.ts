@@ -2,41 +2,131 @@ import { defineField, defineType } from 'sanity'
 
 export const order = defineType({
   name: 'order',
-  title: 'Order',
+  title: 'Customer Orders',
   type: 'document',
   fields: [
-    defineField({ name: 'orderNumber', type: 'string', readOnly: true }),
-    defineField({ name: 'razorpayOrderId', type: 'string', readOnly: true }),
-    defineField({ name: 'razorpayPaymentId', type: 'string', readOnly: true }),
     defineField({
-      name: 'status', type: 'string',
-      options: { list: ['pending', 'paid', 'shipped', 'delivered', 'cancelled'] },
-      initialValue: 'pending',
+      name: 'orderNumber',
+      title: 'Order Reference Number',
+      type: 'string',
+      readOnly: true,
     }),
-    defineField({ name: 'amount', type: 'number', description: 'INR' }),
     defineField({
-      name: 'customer', type: 'object',
-      fields: [
-        { name: 'name', type: 'string' },
-        { name: 'email', type: 'string' },
-        { name: 'phone', type: 'string' },
-        { name: 'address', type: 'text', rows: 3 },
-        { name: 'pincode', type: 'string' },
+      name: 'customerName',
+      title: 'Customer Name',
+      type: 'string',
+    }),
+    defineField({
+      name: 'email',
+      title: 'Email Address',
+      type: 'string',
+    }),
+    defineField({
+      name: 'phone',
+      title: 'Phone Number',
+      type: 'string',
+    }),
+    defineField({
+      name: 'address',
+      title: 'Shipping Address',
+      type: 'text',
+      rows: 2,
+    }),
+    defineField({
+      name: 'pincode',
+      title: 'PIN Code',
+      type: 'string',
+    }),
+    defineField({
+      name: 'items',
+      title: 'Ordered Line Items',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          fields: [
+            { name: 'title', type: 'string' },
+            { name: 'variantLabel', type: 'string' },
+            { name: 'price', type: 'number' },
+            { name: 'qty', type: 'number' },
+          ],
+        },
       ],
     }),
     defineField({
-      name: 'items', type: 'array',
-      of: [{
-        type: 'object',
-        fields: [
-          { name: 'title', type: 'string' },
-          { name: 'productId', type: 'string' },
-          { name: 'qty', type: 'number' },
-          { name: 'price', type: 'number' },
-        ],
-      }],
+      name: 'subtotal',
+      title: 'Subtotal Amount (INR)',
+      type: 'number',
     }),
-    defineField({ name: 'placedAt', type: 'datetime' }),
+    defineField({
+      name: 'shippingFee',
+      title: 'Shipping Fee (INR)',
+      type: 'number',
+    }),
+    defineField({
+      name: 'totalAmount',
+      title: 'Total Order Amount (INR)',
+      type: 'number',
+    }),
+    defineField({
+      name: 'paymentStatus',
+      title: 'Razorpay Payment Status',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Paid', value: 'paid' },
+          { title: 'Pending', value: 'pending' },
+          { title: 'Failed', value: 'failed' },
+        ],
+      },
+      initialValue: 'pending',
+    }),
+    defineField({
+      name: 'razorpayOrderId',
+      title: 'Razorpay Order ID',
+      type: 'string',
+    }),
+    defineField({
+      name: 'razorpayPaymentId',
+      title: 'Razorpay Payment ID',
+      type: 'string',
+    }),
+    defineField({
+      name: 'shippingStatus',
+      title: 'Shiprocket Order Status',
+      type: 'string',
+      options: {
+        list: [
+          { title: 'Unfulfilled', value: 'unfulfilled' },
+          { title: 'Processing', value: 'processing' },
+          { title: 'Shipped', value: 'shipped' },
+          { title: 'Delivered', value: 'delivered' },
+        ],
+      },
+      initialValue: 'unfulfilled',
+    }),
+    defineField({
+      name: 'shiprocketShipmentId',
+      title: 'Shiprocket Tracking / Shipment ID',
+      type: 'string',
+    }),
+    defineField({
+      name: 'createdAt',
+      title: 'Order Date & Time',
+      type: 'datetime',
+      initialValue: () => new Date().toISOString(),
+    }),
   ],
-  preview: { select: { title: 'orderNumber', subtitle: 'status' } },
+  preview: {
+    select: {
+      orderNumber: 'orderNumber',
+      name: 'customerName',
+      total: 'totalAmount',
+      status: 'paymentStatus',
+    },
+    prepare: ({ orderNumber, name, total, status }) => ({
+      title: `Order #${orderNumber ?? '—'} — ${name ?? 'Guest'}`,
+      subtitle: `₹${total ?? 0} · Payment: ${status?.toUpperCase() ?? 'PENDING'}`,
+    }),
+  },
 })

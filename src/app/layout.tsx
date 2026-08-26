@@ -36,11 +36,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${playfair.variable} ${inter.variable}`} suppressHydrationWarning>
-      <body>
+      <body suppressHydrationWarning>
         <ScrollProvider>
           <AnnouncementBar />
           <SiteHeader />
-          <main>{children}</main>
+          {children}
           <CartDrawer />
           <SiteFooter />
         </ScrollProvider>

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { OrbitControls } from '@react-three/drei'
 import LocalCanvas from '../three/local-canvas'
 import PerfumeBottle from '../three/PerfumeBottle'
 import AttarBottle from '../three/AttarBottle'
@@ -9,7 +10,7 @@ import CandleModel from '../three/CandleModel'
 import BotanicalElements from '../three/BotanicalElements'
 import Reveal from '@/components/reveal'
 import Link from 'next/link'
-import { Sparkles } from 'lucide-react'
+import { Sparkles, Move3d } from 'lucide-react'
 
 const MOMENTS = [
   {
@@ -78,36 +79,53 @@ export default function ProductMoment3D() {
         {/* 3D Canvas + Editorial Detail Grid */}
         <div className="mt-14 grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
           {/* 3D Model Canvas Viewport */}
-          <div className="relative aspect-square w-full rounded-[var(--radius-lg)] bg-[#181716] border border-[#C8AE7A]/20 overflow-hidden shadow-2xl">
-            <LocalCanvas className="h-full w-full" cameraZ={3.8} preset="studio">
-              <ambientLight intensity={0.7} />
-              <directionalLight position={[4, 6, 4]} intensity={1.8} color="#FFF4DF" />
-              <spotLight position={[-4, 4, -2]} intensity={1.2} color="#C8AE7A" />
+          <div className="relative aspect-square w-full rounded-[var(--radius-lg)] bg-gradient-to-b from-[#1C1A17] to-[#12100E] border border-[#C8AE7A]/30 overflow-hidden shadow-2xl">
+            <LocalCanvas className="h-full w-full" cameraZ={3.6} preset="studio">
+              <ambientLight intensity={0.9} />
+              <directionalLight position={[4, 6, 4]} intensity={2.2} color="#FFF4DF" />
+              <directionalLight position={[-4, 3, -3]} intensity={1.2} color="#D4AA50" />
+              <spotLight position={[0, 5, 2]} intensity={1.5} angle={0.5} penumbra={1} color="#FFFFFF" />
 
-              <BotanicalElements count={30} />
+              <BotanicalElements count={24} />
 
               {activeTab === 'perfume' && (
-                <group position={[0, -0.2, 0]}>
-                  <PerfumeBottle scale={1.4} tier="high" accentColor="#C8AE7A" />
+                <group position={[0, -0.1, 0]}>
+                  <PerfumeBottle scale={1.35} tier="high" accentColor="#C8AE7A" />
                 </group>
               )}
 
               {activeTab === 'attar' && (
-                <group position={[0, -0.2, 0]}>
-                  <AttarBottle scale={1.4} accentColor="#A86A2A" />
+                <group position={[0, -0.1, 0]}>
+                  <AttarBottle scale={1.35} accentColor="#A86A2A" />
                 </group>
               )}
 
               {activeTab === 'candle' && (
-                <group position={[0, -0.3, 0]}>
-                  <CandleModel scale={1.4} />
+                <group position={[0, -0.2, 0]}>
+                  <CandleModel scale={1.35} />
                 </group>
               )}
+
+              <OrbitControls
+                makeDefault
+                enableZoom={false}
+                enablePan={false}
+                autoRotate
+                autoRotateSpeed={1.2}
+                minPolarAngle={Math.PI / 4}
+                maxPolarAngle={Math.PI / 1.8}
+              />
             </LocalCanvas>
 
-            <span className="absolute bottom-4 left-4 text-[10px] tracking-[0.25em] text-[#F7F4EE]/50 uppercase">
-              3D REAL-TIME VIEW
-            </span>
+            <div className="pointer-events-none absolute bottom-4 left-4 right-4 flex items-center justify-between">
+              <span className="text-[10px] tracking-[0.25em] text-[#D4AA50] uppercase font-medium">
+                3D REAL-TIME SHOWROOM
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#181716]/80 backdrop-blur-md px-3 py-1 text-[10px] tracking-[0.15em] text-[#F7F4EE] uppercase">
+                <Move3d className="size-3 text-[#D4AA50]" />
+                <span>DRAG TO ROTATE</span>
+              </span>
+            </div>
           </div>
 
           {/* Editorial Content Column */}

@@ -72,8 +72,7 @@ export default function CandleModel({
           color="#D4AA50"
           anchorX="center"
           anchorY="middle"
-          letterSpacing={0.2}
-          font="/fonts/PlayfairDisplay-Regular.ttf"
+          letterSpacing={0.15}
         >
           NOOR-E-FLAMES
         </Text>
@@ -83,7 +82,7 @@ export default function CandleModel({
           color="#D8D1C5"
           anchorX="center"
           anchorY="middle"
-          letterSpacing={0.15}
+          letterSpacing={0.12}
         >
           CUTTING CHAI CANDLE
         </Text>

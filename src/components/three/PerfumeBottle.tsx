@@ -24,10 +24,10 @@ export default function PerfumeBottle({
   const groupRef = useRef<THREE.Group>(null)
   const innerLiquidRef = useRef<THREE.Mesh>(null)
 
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     const dt = Math.min(delta, 0.1)
     if (groupRef.current) {
-      groupRef.current.rotation.y += dt * 0.25
+      groupRef.current.rotation.y += dt * 0.2
     }
   })
 
@@ -52,8 +52,8 @@ export default function PerfumeBottle({
         <latheGeometry args={[profile, segments]} />
         <meshPhysicalMaterial
           color="#FCFBF8"
-          transmission={0.94}
-          opacity={1}
+          transmission={0.92}
+          opacity={0.98}
           transparent
           roughness={0.06}
           ior={1.52}
@@ -111,8 +111,7 @@ export default function PerfumeBottle({
           color="#181716"
           anchorX="center"
           anchorY="middle"
-          letterSpacing={0.2}
-          font="/fonts/PlayfairDisplay-Regular.ttf"
+          letterSpacing={0.15}
         >
           NOOR-E-FLAMES
         </Text>
@@ -123,7 +122,7 @@ export default function PerfumeBottle({
           color="#7D5C1A"
           anchorX="center"
           anchorY="middle"
-          letterSpacing={0.15}
+          letterSpacing={0.12}
         >
           OUD NOIR
         </Text>
@@ -134,7 +133,7 @@ export default function PerfumeBottle({
           color="#7A6F5E"
           anchorX="center"
           anchorY="middle"
-          letterSpacing={0.25}
+          letterSpacing={0.2}
         >
           EAU DE PARFUM
         </Text>

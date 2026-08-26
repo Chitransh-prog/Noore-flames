@@ -35,7 +35,7 @@ export default function AttarBottle({
         <meshPhysicalMaterial
           color="#FCFBF8"
           transmission={0.92}
-          opacity={1}
+          opacity={0.98}
           transparent
           roughness={0.08}
           ior={1.5}
@@ -86,7 +86,7 @@ export default function AttarBottle({
           color="#7D5C1A"
           anchorX="center"
           anchorY="middle"
-          letterSpacing={0.15}
+          letterSpacing={0.12}
         >
           ATTAR
         </Text>
@@ -97,7 +97,6 @@ export default function AttarBottle({
           anchorX="center"
           anchorY="middle"
           letterSpacing={0.1}
-          font="/fonts/PlayfairDisplay-Regular.ttf"
         >
           MUKHALLAT
         </Text>
@@ -107,7 +106,7 @@ export default function AttarBottle({
           color="#7A6F5E"
           anchorX="center"
           anchorY="middle"
-          letterSpacing={0.2}
+          letterSpacing={0.15}
         >
           PURE OIL
         </Text>

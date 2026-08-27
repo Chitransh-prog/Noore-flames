@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sylva — Into the living world</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@200;300;400;500;600&display=swap');
+
+    :root {
+      --u: min(1vw, 1vh);
+      --ink: #ffffff;
+      --ink-soft: rgba(255, 255, 255, 0.72);
+      --ink-faint: rgba(255, 255, 255, 0.44);
+      --bg-dark: #1f2620;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-dark);
+      font-family: 'Lexend', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+    }
+
+    #gl-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .veil {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, rgba(31, 38, 32, 0.1) 0%, rgba(20, 26, 21, 0.75) 100%);
+    }
+
+    .dock-container {
+      position: absolute;
+      top: clamp(16px, 3vh, 32px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+    }
+
+    .dock {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 9999px;
+      background: rgba(38, 48, 40, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    .dock-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      text-decoration: none;
+      transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .dock-item:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .dock-item.active {
+      color: #1f2620;
+      background: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .dock-item svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .dock-btn-enter {
+      margin-left: 4px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .hero-content {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 0 8vw;
+      pointer-events: none;
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      max-width: 520px;
+      pointer-events: auto;
+    }
+
+    .headline {
+      font-size: clamp(2.8rem, 5.5vw, 5.2rem);
+      font-weight: 300;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.4);
+    }
+
+    .lede {
+      font-size: clamp(0.95rem, 1.2vw, 1.25rem);
+      font-weight: 300;
+      line-height: 1.6;
+      color: var(--ink-soft);
+      max-width: 440px;
+    }
+
+    .pill-wrap {
+      margin-top: 12px;
+      position: relative;
+      display: inline-flex;
+    }
+
+    .pill-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 32px;
+      border-radius: 9999px;
+      background: rgba(38, 48, 40, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .pill-button:hover {
+      transform: translateY(-2px) scale(1.02);
+      border-color: rgba(255, 255, 255, 0.5);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 25px rgba(255, 255, 255, 0.2);
+    }
+
+    .pill-button svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .play-button {
+      position: absolute;
+      left: 8vw;
+      bottom: 12vh;
+      z-index: 6;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(38, 48, 40, 0.65);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      pointer-events: auto;
+    }
+
+    .play-button:hover {
+      transform: scale(1.08);
+      border-color: rgba(255, 255, 255, 0.6);
+      background: rgba(48, 60, 50, 0.85);
+    }
+
+    .play-button svg {
+      width: 22px;
+      height: 22px;
+      fill: #ffffff;
+      margin-left: 3px;
+    }
+
+    .right-col {
+      position: relative;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 28px;
+    }
+
+    .glass-card {
+      width: clamp(280px, 22vw, 360px);
+      padding: 16px;
+      border-radius: 28px;
+      background: rgba(245, 247, 243, 0.92);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      color: #1f2620;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: auto;
+      position: relative;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 32px 64px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+
+    .card-subtitle {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #667568;
+      margin-bottom: 4px;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 500;
+      line-height: 1.2;
+      color: #1a221b;
+    }
+
+    .card-action-btn {
+      position: absolute;
+      right: 24px;
+      bottom: 24px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #1f2620;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.3s ease;
+    }
+
+    .glass-card:hover .card-action-btn {
+      transform: scale(1.1) rotate(45deg);
+    }
+
+    .telemetry-group {
+      position: absolute;
+      right: 8vw;
+      top: 25vh;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      pointer-events: auto;
+    }
+
+    .telemetry-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--ink-soft);
+      letter-spacing: 0.05em;
+    }
+
+    .telemetry-badge b {
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .telemetry-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+    }
+
+    @media (max-width: 900px) {
+      .hero-content {
+        grid-template-columns: 1fr;
+        padding: 120px 24px 40px;
+        overflow-y: auto;
+      }
+      .right-col {
+        align-items: flex-start;
+        margin-top: 30px;
+      }
+      .telemetry-group {
+        position: relative;
+        right: auto;
+        top: auto;
+      }
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <canvas id="gl-canvas"></canvas>
+  <div class="veil"></div>
+
+  <div class="dock-container">
+    <nav class="dock">
+      <a class="dock-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        <span>Grove</span>
+      </a>
+      <a class="dock-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18L12 4z"/></svg>
+        <span>Habitats</span>
+      </a>
+      <a class="dock-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        <span>Journal</span>
+      </a>
+      <a class="dock-item dock-btn-enter">
+        <span>Enter</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </nav>
+  </div>
+
+  <div class="hero-content">
+    <div class="left-col">
+      <h1 class="headline">Step into <br>the living world</h1>
+      <p class="lede">
+        We restore wild places through patient design, native planting, and a deeper kind of stewardship.
+      </p>
+
+      <div class="pill-wrap">
+        <div class="pill-clip"></div>
+        <button class="pill-button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <span>Explore the work</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="glass-card">
+        <img src="/landing-pages/inner-green-assets/card-ethos.jpg" alt="Our Ethos" class="card-img" onerror="this.src='https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=600&auto=format&fit=crop&q=80'">
+        <div class="card-subtitle">Our Ethos</div>
+        <div class="card-title">Let the wild lead.</div>
+        <button class="card-action-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+        </button>
+      </div>
+
+      <div class="glass-card" style="width: clamp(260px, 20vw, 320px);">
+        <div class="card-subtitle">Field Note 07</div>
+        <div class="card-title" style="margin-bottom: 12px;">After the Rain</div>
+        <img src="/landing-pages/inner-green-assets/card-ecostove.jpg" alt="Field Note 07" class="card-img" style="margin-bottom:0; height: 130px;" onerror="this.src='https://images.unsplash.com/photo-1448375240586-882707db888b?w=600&auto=format&fit=crop&q=80'">
+        <button class="card-action-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="telemetry-group">
+    <div class="telemetry-badge">
+      <div class="telemetry-dot"></div>
+      <span>Canopy restored &nbsp;<b>282 ha</b></span>
+    </div>
+    <div class="telemetry-badge">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      <span>Native species &nbsp;<b>43 mapped</b></span>
+    </div>
+  </div>
+
+  <div class="play-button" title="Play ambient sound">
+    <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+  </div>
+
+  <script>
+    (function() {
+      const canvas = document.getElementById('gl-canvas');
+      if (!canvas) return;
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x1f2620, 0.08);
+
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 0, 7);
+
+      const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const ambientLight = new THREE.AmbientLight(0xd4e2d4, 0.8);
+      scene.add(ambientLight);
+
+      const dirLight = new THREE.DirectionalLight(0xa5c9a5, 1.8);
+      dirLight.position.set(5, 8, 5);
+      scene.add(dirLight);
+
+      const greenSpot = new THREE.SpotLight(0x73a973, 2.5);
+      greenSpot.position.set(-5, 4, 3);
+      scene.add(greenSpot);
+
+      const archCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-4.5, -3.5, -1),
+        new THREE.Vector3(-2.8, -0.5, 0.5),
+        new THREE.Vector3(0.5, 1.8, 0),
+        new THREE.Vector3(3.2, 0.2, -1),
+        new THREE.Vector3(4.8, -3.5, -2)
+      ]);
+
+      const tubeGeo = new THREE.TubeGeometry(archCurve, 80, 0.75, 24, false);
+      const mossMat = new THREE.MeshStandardMaterial({
+        color: 0x4a6b47,
+        roughness: 0.9,
+        metalness: 0.1,
+        wireframe: false
+      });
+
+      const mossArch = new THREE.Mesh(tubeGeo, mossMat);
+      scene.add(mossArch);
+
+      const branchCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-1.5, -3.5, 1.5),
+        new THREE.Vector3(1.2, -1.2, 0.8),
+        new THREE.Vector3(4.2, 0.8, -0.5)
+      ]);
+      const branchGeo = new THREE.TubeGeometry(branchCurve, 60, 0.45, 16, false);
+      const branchMat = new THREE.MeshStandardMaterial({ color: 0x3d593a, roughness: 0.95 });
+      const branchMesh = new THREE.Mesh(branchGeo, branchMat);
+      scene.add(branchMesh);
+
+      const particleCount = 180;
+      const particleGeo = new THREE.BufferGeometry();
+      const positions = new Float32Array(particleCount * 3);
+
+      for (let i = 0; i < particleCount * 3; i += 3) {
+        positions[i] = (Math.random() - 0.5) * 12;
+        positions[i + 1] = (Math.random() - 0.5) * 8;
+        positions[i + 2] = (Math.random() - 0.5) * 6;
+      }
+
+      particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+      const particleMat = new THREE.PointsMaterial({
+        color: 0xcee2ce,
+        size: 0.05,
+        transparent: true,
+        opacity: 0.6,
+        blending: THREE.AdditiveBlending
+      });
+
+      const particles = new THREE.Points(particleGeo, particleMat);
+      scene.add(particles);
+
+      let mouseX = 0;
+      let mouseY = 0;
+      let targetX = 0;
+      let targetY = 0;
+
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      const clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+
+        const elapsedTime = clock.getElapsedTime();
+
+        targetX += (mouseX * 0.4 - targetX) * 0.05;
+        targetY += (-mouseY * 0.3 - targetY) * 0.05;
+        camera.position.x = targetX;
+        camera.position.y = targetY;
+        camera.lookAt(0, 0, 0);
+
+        mossArch.rotation.z = Math.sin(elapsedTime * 0.3) * 0.03;
+        branchMesh.rotation.z = Math.cos(elapsedTime * 0.25) * 0.04;
+
+        const posAttr = particleGeo.attributes.position;
+        for (let i = 1; i < particleCount * 3; i += 3) {
+          posAttr.array[i] += 0.002;
+          if (posAttr.array[i] > 4) posAttr.array[i] = -4;
+        }
+        posAttr.needsUpdate = true;
+
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    })();
+  </script>
+</body>
+</html>

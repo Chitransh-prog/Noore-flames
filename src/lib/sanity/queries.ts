@@ -68,11 +68,22 @@ export const SEARCH_QUERY = groq`
 
 export const HOME_PAGE_QUERY = groq`
   *[_type == "homePage"][0] {
-    "gateVideoUrl": gateVideo.asset->url,
-    gateWordmark, gateTagline, gateMidText, gateEndText,
+    heroEyebrow,
+    heroTitle,
+    heroLede,
+    heroCtaText,
+    heroCtaLink,
+    heroCard1 {
+      subtitle, title, link,
+      "imageUrl": image.asset->url
+    },
+    heroCard2 {
+      subtitle, title, link,
+      "imageUrl": image.asset->url
+    },
+    heroBadge1,
+    heroBadge2,
     introEyebrow, introHeadline, introBody,
-    storyHeadline, storyBody, storyClosingLine,
-    ctaHeadline, ctaBody,
-    brandName, email, phone, address, instagram, freeShippingAbove
+    announcementText
   }
 `

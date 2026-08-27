@@ -1,4 +1,4 @@
-import NoorFlamesHero from '@/components/three/NoorFlamesHero'
+import { SylvaHero } from '@/shaders/landing-pages/LandingPages'
 import BrandIntro from '@/components/sections/brand-intro'
 import CategoryPanels from '@/components/sections/category-panels'
 import BestCollection from '@/components/sections/best-collection'
@@ -11,15 +11,23 @@ import NewsletterSection from '@/components/sections/newsletter'
 import { getAllProducts } from '@/lib/commerce'
 import type { Product } from '@/lib/commerce/types'
 
+import { client } from '@/sanity/lib/client'
+import { HOME_PAGE_QUERY } from '@/lib/sanity/queries'
+
 export const revalidate = 60
 
 export default async function HomePage() {
-  const allProducts = await getAllProducts().catch(() => [] as Product[])
+  const [allProducts, homePageData] = await Promise.all([
+    getAllProducts().catch(() => [] as Product[]),
+    client.fetch(HOME_PAGE_QUERY).catch(() => null),
+  ])
 
   return (
     <main className="w-full bg-[#181716]">
-      {/* 1. Immersive 3D Fragrance World Hero */}
-      <NoorFlamesHero />
+      {/* 1. Immersive 3D Sylva Hero */}
+      <section className="min-h-screen lg:h-screen w-full relative overflow-hidden">
+        <SylvaHero variant="living-green" cmsData={homePageData} />
+      </section>
 
       {/* 2. Brand Introduction ("THE ART OF ATMOSPHERE") */}
       <BrandIntro />

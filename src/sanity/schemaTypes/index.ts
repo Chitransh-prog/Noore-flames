@@ -5,6 +5,7 @@ import { journalPost } from './journalPost'
 import { order } from './order'
 import { homePage } from './homePage'
 import { siteSettings } from './siteSettings'
+import { heroSlide } from './heroSlide'
 
 export const schemaTypes: SchemaTypeDefinition[] = [
   product,
@@ -13,4 +14,6 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   order,
   homePage,
   siteSettings,
+  heroSlide,
 ]
+

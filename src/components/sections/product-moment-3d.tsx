@@ -4,9 +4,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { OrbitControls } from '@react-three/drei'
 import LocalCanvas from '../three/local-canvas'
-import PerfumeBottle from '../three/PerfumeBottle'
-import AttarBottle from '../three/AttarBottle'
-import CandleModel from '../three/CandleModel'
+import ProductModel from '../three/models/product-model'
 import BotanicalElements from '../three/BotanicalElements'
 import Reveal from '@/components/reveal'
 import Link from 'next/link'
@@ -89,21 +87,15 @@ export default function ProductMoment3D() {
               <BotanicalElements count={24} />
 
               {activeTab === 'perfume' && (
-                <group position={[0, -0.1, 0]}>
-                  <PerfumeBottle scale={1.35} tier="high" accentColor="#C8AE7A" />
-                </group>
+                <ProductModel kind="perfume" accent="#C8AE7A" tier="high" autoRotate={false} />
               )}
 
               {activeTab === 'attar' && (
-                <group position={[0, -0.1, 0]}>
-                  <AttarBottle scale={1.35} accentColor="#A86A2A" />
-                </group>
+                <ProductModel kind="attar" accent="#A86A2A" tier="high" autoRotate={false} />
               )}
 
               {activeTab === 'candle' && (
-                <group position={[0, -0.2, 0]}>
-                  <CandleModel scale={1.35} />
-                </group>
+                <ProductModel kind="candle" quote="Inspired by morning tea rituals in Old Delhi." tier="high" autoRotate={false} />
               )}
 
               <OrbitControls

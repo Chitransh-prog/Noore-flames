@@ -28,35 +28,35 @@ export default function SiteHeader() {
   useEffect(() => setMounted(true), [])
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-[38px] z-50 px-4 pt-3 sm:px-6 sm:pt-5">
+    <header className="pointer-events-none fixed inset-x-0 top-[28px] sm:top-[38px] z-50 px-2 sm:px-6 pt-1.5 sm:pt-4">
       <NavTilt>
-        <div className="pointer-events-auto mx-auto flex max-w-6xl items-center rounded-[40px] glass-3d">
+        <div className="pointer-events-auto mx-auto flex max-w-6xl items-center rounded-[32px] sm:rounded-[40px] glass-3d">
         {/* < lg — hamburger · centred logo · actions */}
-        <div className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-2 py-2 pl-2 pr-2 sm:pl-3 sm:pr-3 lg:hidden">
+        <div className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-1 sm:gap-2 py-1.5 px-2 sm:pl-3 sm:pr-3 lg:hidden">
           <MobileNav />
 
-          <Link href="/" aria-label="Noor-e-Flames — Home" className="flex items-center justify-center gap-2">
+          <Link href="/" aria-label="Noor-e-Flames — Home" className="flex items-center justify-center gap-1.5 min-w-0">
             <Image
               src="/Logo.png"
               alt=""
               width={140}
               height={40}
               priority
-              className="h-7 w-auto sm:h-8"
+              className="h-6 w-auto sm:h-8 shrink-0"
             />
-            <span className="display hidden text-[clamp(0.95rem,2.4vw,1.2rem)] font-light tracking-[0.14em] text-charcoal sm:inline">
+            <span className="display hidden text-[clamp(0.85rem,2vw,1.1rem)] font-light tracking-[0.12em] text-charcoal sm:inline truncate">
               Noor-e-Flames
             </span>
           </Link>
 
-          <div className="flex items-center gap-0.5">
+          <div className="flex items-center gap-0.5 shrink-0">
             <SearchOverlay />
             <button
               onClick={() => toggle(true)}
               aria-label="Open cart"
-              className="relative grid size-10 place-items-center text-charcoal hover:text-gold-deep"
+              className="relative grid size-9 sm:size-10 place-items-center text-charcoal hover:text-gold-deep"
             >
-              <ShoppingBag className="size-5" strokeWidth={1.5} />
+              <ShoppingBag className="size-4.5 sm:size-5" strokeWidth={1.5} />
               {mounted && count > 0 && (
                 <span className="absolute right-0.5 top-0.5 grid size-4 place-items-center rounded-full bg-gold text-[10px] font-medium text-ivory">
                   {count}

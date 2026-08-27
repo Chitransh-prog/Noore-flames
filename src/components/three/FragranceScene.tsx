@@ -52,6 +52,9 @@ export default function FragranceScene({ progress, tier = 'high' }: FragranceSce
     }
   })
 
+  // Calculate explode progress from scroll for img2threejs style disassembly
+  const explodeProgress = progress ? Math.min(Math.max((progress.get() - 0.2) * 2, 0), 1) : 0
+
   return (
     <>
       {/* Lighting Rig tailored for luxury fragrance photography */}
@@ -64,17 +67,17 @@ export default function FragranceScene({ progress, tier = 'high' }: FragranceSce
       <group ref={mainGroup} position={[0, 0, 0]}>
         {/* Floating Luxury Perfume Bottle (Center-Right) */}
         <group ref={perfumeRef} position={[0.75, 0.1, 0.2]}>
-          <PerfumeBottle scale={1.15} tier={tier} accentColor="#C8AE7A" />
+          <PerfumeBottle scale={1.15} tier={tier} accentColor="#C8AE7A" explodeProgress={explodeProgress} />
         </group>
 
         {/* Traditional Luxury Attar Vial (Right Foreground) */}
         <group ref={attarRef} position={[2.0, -0.1, 0.6]}>
-          <AttarBottle scale={1.1} accentColor="#A86A2A" />
+          <AttarBottle scale={1.1} accentColor="#A86A2A" explodeProgress={explodeProgress} />
         </group>
 
         {/* Handcrafted Candle with Flame (Left Foreground) */}
         <group ref={candleRef} position={[-1.4, -0.3, 0.5]}>
-          <CandleModel scale={1.2} />
+          <CandleModel scale={1.2} explodeProgress={explodeProgress} />
         </group>
 
         {/* Botanical Fragrance Vapor Particles */}
@@ -83,3 +86,4 @@ export default function FragranceScene({ progress, tier = 'high' }: FragranceSce
     </>
   )
 }
+

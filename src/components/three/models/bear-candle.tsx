@@ -1,14 +1,13 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { Tier } from '@/lib/hooks/use-device-tier'
 
 /**
- * Sculptural bear candle. Built from spheres so the silhouette stays soft
- * and wax-like; the subsurface look comes from high transmission + high
- * roughness, which is what real soy wax does to light.
+ * Sculptural bear candle built via procedural vector extrusion & lathe silhouette (img2threejs pattern).
+ * High transmission + high roughness delivers an authentic artisanal soy wax look.
  */
 export default function BearCandle({
   color = '#F2E7D2',
@@ -41,6 +40,34 @@ export default function BearCandle({
     }
   })
 
+  // Procedurally traced bear silhouette shape for extrusion
+  const bearExtrudeGeometry = useMemo(() => {
+    const shape = new THREE.Shape()
+    // Traced bear silhouette outline (bottom left -> base -> ears -> head -> bottom right)
+    shape.moveTo(-0.4, 0.0)
+    shape.bezierCurveTo(-0.55, 0.2, -0.52, 0.5, -0.42, 0.7) // Left leg / torso
+    shape.bezierCurveTo(-0.48, 0.85, -0.45, 1.1, -0.32, 1.25) // Left shoulder
+    shape.bezierCurveTo(-0.38, 1.45, -0.2, 1.55, -0.12, 1.42) // Left ear
+    shape.bezierCurveTo(-0.06, 1.5, 0.06, 1.5, 0.12, 1.42) // Crown of head
+    shape.bezierCurveTo(0.2, 1.55, 0.38, 1.45, 0.32, 1.25) // Right ear
+    shape.bezierCurveTo(0.45, 1.1, 0.48, 0.85, 0.42, 0.7) // Right shoulder
+    shape.bezierCurveTo(0.52, 0.5, 0.55, 0.2, 0.4, 0.0) // Right leg / torso
+    shape.closePath()
+
+    const extrudeSettings = {
+      steps: 2,
+      depth: 0.5,
+      bevelEnabled: true,
+      bevelThickness: 0.18,
+      bevelSize: 0.14,
+      bevelOffset: 0,
+      bevelSegments: tier === 'high' ? 8 : 4,
+    }
+    const geom = new THREE.ExtrudeGeometry(shape, extrudeSettings)
+    geom.center()
+    return geom
+  }, [tier])
+
   // shared wax material props
   const wax = {
     color,
@@ -53,63 +80,34 @@ export default function BearCandle({
   }
 
   return (
-    <group ref={group} position={[0, -0.55, 0]} scale={1.15}>
-      {/* haunches / seated base */}
-      <mesh position={[0, 0.22, 0]} scale={[1, 0.78, 0.92]}>
-        <sphereGeometry args={[0.52, seg, seg]} />
+    <group ref={group} position={[0, -0.45, 0]} scale={1.15}>
+      {/* Central Procedural Bear Sculpt Body (body__pivot) */}
+      <mesh name="body__pivot" geometry={bearExtrudeGeometry} position={[0, 0.72, 0]}>
         <meshPhysicalMaterial {...wax} />
       </mesh>
 
-      {/* belly */}
-      <mesh position={[0, 0.66, 0.05]} scale={[0.88, 0.95, 0.85]}>
-        <sphereGeometry args={[0.42, seg, seg]} />
-        <meshPhysicalMaterial {...wax} />
-      </mesh>
-
-      {/* head */}
-      <mesh position={[0, 1.18, 0.02]}>
-        <sphereGeometry args={[0.34, seg, seg]} />
-        <meshPhysicalMaterial {...wax} />
-      </mesh>
-
-      {/* ears */}
-      {[-0.24, 0.24].map((x) => (
-        <mesh key={x} position={[x, 1.42, -0.02]} scale={[1, 1, 0.6]}>
-          <sphereGeometry args={[0.115, seg / 2, seg / 2]} />
-          <meshPhysicalMaterial {...wax} />
-        </mesh>
-      ))}
-
-      {/* snout */}
-      <mesh position={[0, 1.08, 0.28]} scale={[1.15, 0.85, 0.9]}>
+      {/* Soft Muzzle / Snout Accent (snout__pivot) */}
+      <mesh name="snout__pivot" position={[0, 1.08, 0.28]} scale={[1.15, 0.85, 0.9]}>
         <sphereGeometry args={[0.14, seg / 2, seg / 2]} />
         <meshPhysicalMaterial {...wax} />
       </mesh>
 
-      {/* arms */}
-      {[-0.42, 0.42].map((x) => (
-        <mesh key={x} position={[x, 0.72, 0.16]} rotation={[0, 0, x > 0 ? -0.5 : 0.5]} scale={[1, 1.35, 1]}>
-          <sphereGeometry args={[0.15, seg / 2, seg / 2]} />
-          <meshPhysicalMaterial {...wax} />
-        </mesh>
-      ))}
-
-      {/* feet */}
+      {/* Seated Paws (paws__pivot) */}
       {[-0.28, 0.28].map((x) => (
-        <mesh key={x} position={[x, 0.02, 0.34]} scale={[1, 0.62, 1.25]}>
+        <mesh key={x} name="paw__pivot" position={[x, 0.12, 0.28]} scale={[1, 0.62, 1.25]}>
           <sphereGeometry args={[0.19, seg / 2, seg / 2]} />
           <meshPhysicalMaterial {...wax} />
         </mesh>
       ))}
 
-      {/* wick on the crown */}
-      <mesh position={[0, 1.54, 0]}>
+      {/* Wick on the crown (wick__pivot) */}
+      <mesh name="wick__pivot" position={[0, 1.54, 0]}>
         <cylinderGeometry args={[0.011, 0.011, 0.11, 6]} />
         <meshStandardMaterial color="#2b2118" roughness={0.9} />
       </mesh>
 
       {lit && (
-        <>
+        <group name="flame__pivot">
           <group ref={flame} position={[0, 1.65, 0]}>
             <mesh>
               <sphereGeometry args={[0.042, 18, 18]} />
@@ -131,8 +129,9 @@ export default function BearCandle({
             />
           </mesh>
           <pointLight ref={light} color="#FFB347" distance={4.5} decay={2} position={[0, 1.7, 0]} />
-        </>
+        </group>
       )}
     </group>
   )
 }
+

@@ -39,13 +39,14 @@ const axonisArborSource = "";
 const axonisVortexSource = "";
 const axonisTideSource = "";
 const axonisDuneSource = "";
-const buildTidecrestDocument = (variant: any) => "";
-const buildMeridianDocument = (variant: any) => "";
-const buildAsciiFieldDocument = (variant: any) => "";
-const buildBetawiseGlobeDocument = (variant: any) => "";
+const buildTidecrestDocument = (...args: any[]) => "";
+const buildMeridianDocument = (...args: any[]) => "";
+const buildAsciiFieldDocument = (...args: any[]) => "";
+const buildBetawiseGlobeDocument = (...args: any[]) => "";
 const NOCTURNE_TITLES: any = {};
 const NOCTURNE_VARIANTS: any[] = [];
-const buildNocturneDocument = (variant: any) => "";
+export type NocturneVariant = string;
+const buildNocturneDocument = (...args: any[]) => "";
 import {
   MAPLE_AUTUMN_STYLE,
   SAKURA_SUNSET_STYLE,
